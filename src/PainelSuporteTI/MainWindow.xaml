@@ -781,27 +781,29 @@
                     <!-- 9. TELA SERVIÇOS DO SISTEMA (WINDOWS & NÃO-WINDOWS) -->
                     <StackPanel x:Name="ViewServicos" Visibility="Collapsed">
                         <Border Style="{StaticResource ActionCard}" Margin="0,0,0,12">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <!-- Linha 1: Título e Botões de Ferramentas -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Row="0" Grid.Column="0">
-                                    <TextBlock x:Name="TxtServicosHeaderTitle" Text="Gerenciador de Serviços do Sistema" FontSize="14" FontWeight="Bold" />
-                                    <TextBlock x:Name="TxtServicosHeaderDesc" Text="Habilite, desabilite, inicie ou interrompa serviços em segundo plano com filtro inteligente de terceiros." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
-                                </StackPanel>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock x:Name="TxtServicosHeaderTitle" Text="Gerenciador de Serviços do Sistema" FontSize="14" FontWeight="Bold" />
+                                        <TextBlock x:Name="TxtServicosHeaderDesc" Text="Habilite, desabilite, inicie ou interrompa serviços em segundo plano com filtro inteligente de terceiros." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                    </StackPanel>
 
-                                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="BtnServicosOpenMsc" Content="⚙️ services.msc" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnServicosOpenMsc_Click" />
-                                    <Button x:Name="BtnServicosRefresh" Content="🔄 Recarregar" Style="{StaticResource PrimaryAccentButton}" Click="BtnServicosRefresh_Click" />
-                                </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnServicosOpenMsc" Content="⚙️ services.msc" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnServicosOpenMsc_Click" />
+                                        <Button x:Name="BtnServicosRefresh" Content="🔄 Recarregar" Style="{StaticResource PrimaryAccentButton}" Click="BtnServicosRefresh_Click" />
+                                    </StackPanel>
+                                </Grid>
 
-                                <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
+                                <Separator Background="{StaticResource Border}" Margin="0,12,0,12" />
+
+                                <!-- Linha 2: Barra de Filtros, Modos e Busca Textual -->
+                                <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -809,29 +811,37 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- Checkbox Ocultar Serviços Microsoft -->
-                                    <CheckBox x:Name="ChkHideMsServices" Content="🛡️ Ocultar serviços da Microsoft (Exibir apenas terceiros)" 
+                                    <!-- Coluna 0: Checkbox Ocultar Serviços Microsoft -->
+                                    <CheckBox x:Name="ChkHideMsServices" Grid.Column="0" 
+                                              Content="🛡️ Ocultar serviços Microsoft" 
                                               IsChecked="True" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" 
-                                              VerticalAlignment="Center" Margin="0,0,16,0" Checked="FilterServices_Changed" Unchecked="FilterServices_Changed" />
+                                              VerticalAlignment="Center" Margin="0,0,16,0" 
+                                              Checked="FilterServices_Changed" Unchecked="FilterServices_Changed" />
 
-                                    <!-- Filtro por Modo de Inicialização / Estado -->
-                                    <ComboBox x:Name="CmbServiceFilter" Width="230" Margin="0,0,12,0" VerticalAlignment="Center" 
+                                    <!-- Coluna 1: Filtro por Modo de Inicialização / Estado -->
+                                    <ComboBox x:Name="CmbServiceFilter" Grid.Column="1" 
+                                              Width="210" Margin="0,0,12,0" VerticalAlignment="Center" 
                                               SelectionChanged="FilterServices_Changed">
                                         <ComboBoxItem x:Name="CmbItemAllServices" Content="Todos os Modos" IsSelected="True" />
                                         <ComboBoxItem x:Name="CmbItemAutoOnly" Content="Apenas Início com o SO (Auto)" />
                                         <ComboBoxItem x:Name="CmbItemRunningOnly" Content="Apenas em Execução (Ativos)" />
                                     </ComboBox>
 
-                                    <!-- Campo de Busca por Texto -->
-                                    <TextBox x:Name="TxtSearchServices" Grid.Column="2" VerticalAlignment="Center" 
-                                             Padding="8,6" Background="{StaticResource BgDark}" Foreground="{StaticResource TextPrimary}" 
-                                             BorderBrush="{StaticResource Border}" TextChanged="TxtSearchServices_TextChanged" />
+                                    <!-- Coluna 2: Campo de Busca por Texto -->
+                                    <TextBox x:Name="TxtSearchServices" Grid.Column="2" 
+                                             VerticalAlignment="Center" Padding="8,6" 
+                                             Background="{StaticResource BgDark}" Foreground="{StaticResource TextPrimary}" 
+                                             BorderBrush="{StaticResource Border}" 
+                                             ToolTip="Buscar por nome do serviço ou executável..."
+                                             TextChanged="TxtSearchServices_TextChanged" />
 
-                                    <!-- Contador de Resultados -->
-                                    <TextBlock x:Name="TxtServicesCount" Grid.Column="3" Text="Exibindo 0 serviços" 
-                                               FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                    <!-- Coluna 3: Contador de Resultados -->
+                                    <TextBlock x:Name="TxtServicesCount" Grid.Column="3" 
+                                               Text="Exibindo 0 serviços" 
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" 
+                                               VerticalAlignment="Center" Margin="12,0,0,0" />
                                 </Grid>
-                            </Grid>
+                            </StackPanel>
                         </Border>
 
                         <!-- Lista de Serviços -->

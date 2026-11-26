@@ -233,7 +233,7 @@ public static class LocalizationService
         ["StartupDeleteTitle"] = "Excluir Inicialização",
 
         // Serviços / Services
-        ["ServicosFilterHideMs"] = "🛡️ Ocultar serviços da Microsoft (Exibir apenas terceiros)",
+        ["ServicosFilterHideMs"] = "🛡️ Ocultar serviços Microsoft",
         ["ServicosFilterAll"] = "Todos os Modos",
         ["ServicosFilterAuto"] = "Apenas Início com o SO (Automático)",
         ["ServicosFilterRunning"] = "Apenas em Execução (Ativos)",
@@ -479,7 +479,7 @@ public static class LocalizationService
         ["StartupDeleteTitle"] = "Delete Startup Entry",
 
         // Services
-        ["ServicosFilterHideMs"] = "🛡️ Hide Microsoft services (Third-party only)",
+        ["ServicosFilterHideMs"] = "🛡️ Hide Microsoft services",
         ["ServicosFilterAll"] = "All Modes",
         ["ServicosFilterAuto"] = "Only Startup with OS (Automatic)",
         ["ServicosFilterRunning"] = "Only Running (Active)",
