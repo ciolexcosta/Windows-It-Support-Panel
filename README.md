@@ -24,6 +24,37 @@ The administrative workflow ideas (active user temp cleanup, print spooler unclo
 
 ---
 
+### 🌟 New Features & Innovations Added Beyond the Original Project
+
+While the original concept was a linear terminal-based PowerShell script, this project completely re-architects and expands the experience into an enterprise-grade desktop tool with the following exclusive additions:
+
+1. **🖥️ Native Desktop Graphical Interface (100% C# / WPF on .NET 8):**
+   - Replaced PowerShell console menus with an interactive, responsive Windows 11 Dark Fluent desktop UI with zero console flashes.
+2. **🌐 Real-Time Bilingual System (PT-BR / EN):**
+   - Full runtime localization toggling all menus, action cards, descriptions, status badges, and terminal logs between Portuguese and English with one click.
+   - 100% of the C# and XAML codebase is documented with bilingual comments (`[PT-BR]` and `[EN]`).
+3. **🚀 Complete Windows Startup Applications Manager:**
+   - Deep inspection across Registry (`HKCU`, `HKLM`, 64-bit and 32-bit `Wow6432Node\...\Run`) and User/Common Startup Folders.
+   - Non-destructive toggle to enable/disable items without losing original launch commands or arguments.
+   - Automatic detection of orphaned entries (uninstalled software remnants).
+   - "Locate in Explorer" shortcut and permanent deletion options.
+4. **⚙️ Windows & Non-Windows Services Manager (msconfig-style):**
+   - Asynchronous WMI query of all services (`Win32_Service`) without UI freezes.
+   - **"Hide Microsoft Services"** smart filter to isolate and inspect third-party services (e.g. AnyDesk, Google Update, Steam, Docker).
+   - Filter by startup mode (*Automatic / Starts with OS*, *Running*, or *All*).
+   - Real-time instant search by service name, title, or executable path.
+   - Direct Start / Stop controls and startup mode toggles (Automatic <-> Disabled) via `sc.exe`.
+5. **🧹 Extended Browser & Windows Update Cache Cleanups:**
+   - Safe browser cache cleaner for Google Chrome, Microsoft Edge, and Mozilla Firefox (cleans gigabytes of cached media/scripts without logging out active accounts or losing bookmarks).
+   - `C:\Windows\SoftwareDistribution\Download` purge with safe `wuauserv` service stop/restart to resolve stuck Windows Updates.
+6. **📟 Asynchronous Streaming Terminal with Cancellation:**
+   - Live real-time output console with auto-scroll and status indicators.
+   - Safe abort button (`⏹️ Interromper`) powered by `CancellationTokenSource` allowing technicians to safely terminate hanging commands.
+7. **⚡ Zero-Dependency Direct Launcher (`RunPanel.bat`):**
+   - Direct launcher that starts the application with administrator privileges without requiring manual PowerShell execution policy modifications.
+
+---
+
 ### 🚀 Features & Modules
 
 * **Dark Fluent Interface:** Modern, clean UI inspired by Windows 11 Fluent Design principles.
@@ -86,6 +117,37 @@ Este repositório é um **projeto experimental de estudos e aprendizado** (*Work
 ### 👏 Créditos e Reconhecimento
 Este projeto foi inspirado no conceito original do **Painel de Suporte TI** desenvolvido por **Davi Moraes** ([@davimoraes-tech](https://github.com/davimoraes-tech) - [davimoraes-tech/painel-suporte-ti](https://github.com/davimoraes-tech/painel-suporte-ti)).  
 A concepção da lógica operacional de suporte (limpeza de temporários no perfil ativo do usuário, destravamento de spooler, reset de pilha IP/Winsock e diagnósticos de M365/Intune) foi originalmente idealizada por ele. Todos os créditos pela inspiração das rotinas pertencem ao autor.
+
+---
+
+### 🌟 Novas Funcionalidades e Diferenciais Além do Original
+
+Enquanto o conceito original era um script de console linear em PowerShell, este projeto reescreveu e expandiu totalmente a experiência para um aplicativo desktop profissional, trazendo com exclusividade:
+
+1. **🖥️ Interface Gráfica Desktop Nativa (100% C# / WPF em .NET 8):**
+   - Substituição dos menus em terminal de texto por uma interface visual moderna no padrão Windows 11 Dark Fluent, com navegação lateral por abas e cartões de ação com feedback instantâneo.
+2. **🌐 Sistema Bilíngue em Tempo Real (PT-BR / EN):**
+   - Alternância de idioma com um clique em tempo de execução: traduz 100% dos textos, botões, cards informativos e mensagens do terminal.
+   - Código-fonte 100% comentado de forma bilíngue (`[PT-BR]` e `[EN]`).
+3. **🚀 Gerenciador Completo de Programas de Inicialização (Startup Manager):**
+   - Varredura profunda no Registro do Windows (`HKCU`, `HKLM`, 64-bit e 32-bit `Wow6432Node\...\Run`) e nas pastas Inicializar do Usuário e Global.
+   - Desativação e ativação não destrutiva (mantém caminhos e argumentos originais intactos).
+   - Detecção automática de entradas órfãs (resíduos de softwares desinstalados).
+   - Botão para abrir o local no Windows Explorer e opção de exclusão definitiva de entradas órfãs.
+4. **⚙️ Gerenciador de Serviços do Sistema (Windows & Terceiros):**
+   - Consulta assíncrona de serviços via WMI (`Win32_Service`) sem congelamentos na UI.
+   - Filtro inteligente **"Ocultar serviços da Microsoft"** (estilo msconfig) para auditar rapidamente softwares de terceiros (AnyDesk, Google Update, Steam, Docker, MySQL, etc.).
+   - Filtro por serviços com inicialização automática (com o SO), em execução ou todos.
+   - Campo de busca instantânea por nome amigável, ID técnico ou caminho do executável.
+   - Ações diretas de Iniciar/Parar e habilitar/desabilitar inicialização automática via `sc.exe`.
+5. **🧹 Limpezas Estendidas de Navegadores & Cache do Windows Update:**
+   - Limpeza profunda e segura de cache do Google Chrome, Microsoft Edge e Mozilla Firefox (libera gigabytes sem deslogar contas, senhas salvas ou favoritos).
+   - Esvaziamento seguro de `C:\Windows\SoftwareDistribution\Download` com parada e reinício do serviço de update para desobstruir downloads corrompidos do Windows Update.
+6. **📟 Terminal com Streaming em Tempo Real e Cancelamento Assíncrono:**
+   - Visualização da saída linha por linha com auto-scroll e indicadores visuais de status.
+   - Botão de cancelamento seguro (`⏹️ Interromper`) via `CancellationTokenSource`, permitindo que o técnico interrompa rotinas lentas ou travadas com segurança.
+7. **⚡ Inicializador Direto sem Dependências (`RunPanel.bat`):**
+   - Launcher em um clique com elevação administrativa automática, dispensando ajustes manuais de ExecutionPolicy no PowerShell.
 
 ---
 
