@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private bool _isExecuting = false;
     private string _currentActionName = "";
     private System.Collections.Generic.List<PainelSuporteTI.Models.WindowsServiceItem> _todosServicos = new();
+    private PainelSuporteTI.Models.DashboardInfo? _lastDashboardInfo;
 
     public MainWindow()
     {
@@ -85,6 +86,7 @@ public partial class MainWindow : Window
     private void AplicarIdioma()
     {
         Title = LocalizationService.Get("WindowTitle");
+        TxtAppTitle.Text = LocalizationService.Get("AppTitle");
         TxtAppSubtitle.Text = LocalizationService.Get("AppSubtitle");
         TxtSecGeral.Text = LocalizationService.Get("SecGeral");
         TxtSecRotinas.Text = LocalizationService.Get("SecRotinas");
@@ -277,6 +279,23 @@ public partial class MainWindow : Window
             TxtTerminalStatus.Text = LocalizationService.Get("TerminalReady");
         }
 
+        if (_lastDashboardInfo != null)
+        {
+            var pcLabel = LocalizationService.Get("PcLabel");
+            var userLabel = LocalizationService.Get("UserLabel");
+            var uptimeLabel = LocalizationService.Get("UptimePrefix");
+
+            TxtHeaderPcInfo.Text = $"{pcLabel}: {_lastDashboardInfo.ComputerName}";
+            TxtHeaderUser.Text = $"{userLabel}: {_lastDashboardInfo.LoggedUser}";
+            DashTxtUptime.Text = $"{uptimeLabel}: {_lastDashboardInfo.UptimeSummary}";
+        }
+
+        if (ListStartupItems != null && ListStartupItems.ItemsSource is System.Collections.IEnumerable startupList)
+        {
+            ListStartupItems.ItemsSource = null;
+            ListStartupItems.ItemsSource = startupList;
+        }
+
         if (_todosServicos.Count > 0)
         {
             AplicarFiltroServicos();
@@ -352,6 +371,7 @@ public partial class MainWindow : Window
         try
         {
             var info = await SystemDiagnostics.ObterDashboardInfoAsync();
+            _lastDashboardInfo = info;
             var pcLabel = LocalizationService.Get("PcLabel");
             var userLabel = LocalizationService.Get("UserLabel");
             var uptimeLabel = LocalizationService.Get("UptimePrefix");

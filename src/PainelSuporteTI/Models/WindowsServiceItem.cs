@@ -87,4 +87,28 @@ public class WindowsServiceItem
         "Disabled" => LocalizationService.IsEnglish ? "Disabled" : "Desativado",
         _ => StartMode
     };
+
+    /// <summary>
+    /// [PT-BR] Descricao amigavel do estado de execucao ("● Running" / "● Em Execução" vs "○ Stopped" / "○ Parado").
+    /// [EN]    Friendly execution state description ("● Running" vs "○ Stopped").
+    /// </summary>
+    public string StatusDisplayName => IsRunning
+        ? (LocalizationService.IsEnglish ? "● Running" : "● Em Execução")
+        : (LocalizationService.IsEnglish ? "○ Stopped" : "○ Parado");
+
+    /// <summary>
+    /// [PT-BR] Texto amigavel do botao de iniciar ou interromper servico.
+    /// [EN]    User-friendly button text to start or stop service.
+    /// </summary>
+    public string BtnStateText => IsRunning
+        ? (LocalizationService.IsEnglish ? "⏹️ Stop" : "⏹️ Parar")
+        : (LocalizationService.IsEnglish ? "▶️ Start" : "▶️ Iniciar");
+
+    /// <summary>
+    /// [PT-BR] Texto amigavel do botao de desativar ou ativar inicializacao automatica.
+    /// [EN]    User-friendly button text to disable or enable automatic startup.
+    /// </summary>
+    public string BtnStartupText => IsAutomatic
+        ? (LocalizationService.IsEnglish ? "Disable" : "Desativar")
+        : (LocalizationService.IsEnglish ? "Enable (Auto)" : "Ativar (Auto)");
 }

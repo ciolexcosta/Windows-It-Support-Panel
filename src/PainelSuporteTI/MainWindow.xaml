@@ -34,7 +34,7 @@
                             <TextBlock Text="🛠️" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel>
-                            <TextBlock Text="Painel TI" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                            <TextBlock x:Name="TxtAppTitle" Text="Painel TI" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
                             <TextBlock x:Name="TxtAppSubtitle" Text="Suporte Windows v2.0" FontSize="11" Foreground="{StaticResource TextMuted}" />
                         </StackPanel>
                     </StackPanel>
@@ -706,14 +706,12 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock FontSize="11" FontWeight="SemiBold">
+                                                        <TextBlock Text="{Binding StatusDisplayName}" FontSize="11" FontWeight="SemiBold">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
-                                                                    <Setter Property="Text" Value="● Ativo" />
                                                                     <Setter Property="Foreground" Value="{StaticResource Success}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsEnabled}" Value="False">
-                                                                            <Setter Property="Text" Value="○ Desativado" />
                                                                             <Setter Property="Foreground" Value="{StaticResource Danger}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
@@ -750,14 +748,12 @@
                                             <!-- Botões de Ação por Item -->
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                                 <!-- Botão Alternar Status (Ativar / Desativar) -->
-                                                <Button Padding="10,6" Margin="0,0,6,0" Click="BtnToggleStartup_Click" Tag="{Binding}">
+                                                <Button Content="{Binding BtnToggleText}" Padding="10,6" Margin="0,0,6,0" Click="BtnToggleStartup_Click" Tag="{Binding}">
                                                     <Button.Style>
                                                         <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
-                                                            <Setter Property="Content" Value="Desativar" />
                                                             <Setter Property="Background" Value="#B62324" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsEnabled}" Value="False">
-                                                                    <Setter Property="Content" Value="Ativar" />
                                                                     <Setter Property="Background" Value="#238636" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
@@ -872,14 +868,12 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock FontSize="10" FontWeight="SemiBold">
+                                                        <TextBlock Text="{Binding StatusDisplayName}" FontSize="10" FontWeight="SemiBold">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
-                                                                    <Setter Property="Text" Value="● Em Execução" />
                                                                     <Setter Property="Foreground" Value="{StaticResource Success}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsRunning}" Value="False">
-                                                                            <Setter Property="Text" Value="○ Parado" />
                                                                             <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
@@ -900,14 +894,12 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock FontSize="10" FontWeight="SemiBold">
+                                                        <TextBlock Text="{Binding CategoryDisplayName}" FontSize="10" FontWeight="SemiBold">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
-                                                                    <Setter Property="Text" Value="Windows / Microsoft" />
                                                                     <Setter Property="Foreground" Value="#58A6FF" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsMicrosoftService}" Value="False">
-                                                                            <Setter Property="Text" Value="Terceiros / Não-Windows" />
                                                                             <Setter Property="Foreground" Value="#E3B341" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
@@ -935,28 +927,15 @@
                                             <!-- Botões de Ação por Serviço -->
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                                 <!-- Botão Iniciar / Parar Serviço -->
-                                                <Button Padding="10,6" Margin="0,0,6,0" Click="BtnToggleServiceState_Click" Tag="{Binding}">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                                                            <Setter Property="Content" Value="⏹️ Parar" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsRunning}" Value="False">
-                                                                    <Setter Property="Content" Value="▶️ Iniciar" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
+                                                <Button Content="{Binding BtnStateText}" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" Click="BtnToggleServiceState_Click" Tag="{Binding}" />
 
                                                 <!-- Botão Alternar Inicialização (Desativar / Ativar Auto) -->
-                                                <Button Padding="10,6" Click="BtnToggleServiceStartup_Click" Tag="{Binding}">
+                                                <Button Content="{Binding BtnStartupText}" Padding="10,6" Click="BtnToggleServiceStartup_Click" Tag="{Binding}">
                                                     <Button.Style>
                                                         <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
-                                                            <Setter Property="Content" Value="Desativar" />
                                                             <Setter Property="Background" Value="#B62324" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsAutomatic}" Value="False">
-                                                                    <Setter Property="Content" Value="Ativar (Auto)" />
                                                                     <Setter Property="Background" Value="#238636" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>

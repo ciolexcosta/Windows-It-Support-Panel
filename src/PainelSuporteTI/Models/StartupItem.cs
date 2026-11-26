@@ -1,3 +1,5 @@
+using PainelSuporteTI.Services;
+
 namespace PainelSuporteTI.Models;
 
 /// <summary>
@@ -84,4 +86,20 @@ public class StartupItem
     /// [EN]    Registry key path or file path used internally for backup and re-enabling operations.
     /// </summary>
     public string RegistryKeyOrFilePath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// [PT-BR] Descricao amigavel do status de inicializacao ("● Enabled" / "● Ativo" vs "○ Disabled" / "○ Desativado").
+    /// [EN]    User-friendly startup status description ("● Enabled" vs "○ Disabled").
+    /// </summary>
+    public string StatusDisplayName => IsEnabled
+        ? (LocalizationService.IsEnglish ? "● Enabled" : "● Ativo")
+        : (LocalizationService.IsEnglish ? "○ Disabled" : "○ Desativado");
+
+    /// <summary>
+    /// [PT-BR] Texto do botao de alternar status ("Disable" / "Desativar" vs "Enable" / "Ativar").
+    /// [EN]    Toggle button text ("Disable" vs "Enable").
+    /// </summary>
+    public string BtnToggleText => IsEnabled
+        ? (LocalizationService.IsEnglish ? "Disable" : "Desativar")
+        : (LocalizationService.IsEnglish ? "Enable" : "Ativar");
 }

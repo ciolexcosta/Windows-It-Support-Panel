@@ -18,6 +18,7 @@ public static class LocalizationService
     {
         // Geral / Janela
         ["WindowTitle"] = "Painel de Suporte TI - Central de Atendimento",
+        ["AppTitle"] = "Painel TI",
         ["AppSubtitle"] = "Suporte Windows v2.0",
         ["SecGeral"] = "GERAL",
         ["SecRotinas"] = "ROTINAS DE SUPORTE",
@@ -264,6 +265,7 @@ public static class LocalizationService
     {
         // General / Window
         ["WindowTitle"] = "IT Support Panel - Service Desk Center",
+        ["AppTitle"] = "IT Panel",
         ["AppSubtitle"] = "Windows Support v2.0",
         ["SecGeral"] = "GENERAL",
         ["SecRotinas"] = "SUPPORT ROUTINES",
