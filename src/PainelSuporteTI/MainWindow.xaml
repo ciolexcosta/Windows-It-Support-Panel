@@ -96,6 +96,20 @@
                             </StackPanel>
                         </RadioButton>
 
+                        <RadioButton x:Name="NavStartup" Style="{StaticResource SidebarButton}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🚀" Margin="0,0,10,0" />
+                                <TextBlock x:Name="TxtNavStartup" Text="Inicialização / Startup" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavServicos" Style="{StaticResource SidebarButton}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⚙️" Margin="0,0,10,0" />
+                                <TextBlock x:Name="TxtNavServicos" Text="Serviços do Sistema" />
+                            </StackPanel>
+                        </RadioButton>
+
                         <TextBlock x:Name="TxtSecAuditoria" Text="AUDITORIA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="6,14,0,4" />
                         <RadioButton x:Name="NavLogs" Style="{StaticResource SidebarButton}" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
@@ -333,6 +347,34 @@
                                     <TextBlock x:Name="TxtManutSmartDesc" Text="Exibe temperatura, porcentagem de desgaste de SSDs e contadores de erro físico." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
                                 </StackPanel>
                                 <Button x:Name="BtnManutSmart" Grid.Column="1" Content="Consultar SMART" Style="{StaticResource SecondaryButton}" Click="BtnSaudeDisco_Click" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource ActionCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtManutBrowserCacheTitle" Text="Limpeza de Cache de Navegadores (Chrome, Edge, Firefox)" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtManutBrowserCacheDesc" Text="Limpa caches de imagens e scripts temporários sem deslogar as contas, senhas salvas ou favoritos." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button x:Name="BtnManutBrowserCache" Grid.Column="1" Content="Limpar Navegadores" Style="{StaticResource ActionButton}" Click="BtnLimparBrowserCache_Click" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource ActionCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtManutSoftDistTitle" Text="Limpeza do Cache do Windows Update (SoftwareDistribution)" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtManutSoftDistDesc" Text="Para o serviço de update, esvazia os downloads acumulados em C:\Windows\SoftwareDistribution\Download e reinicia o serviço." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button x:Name="BtnManutSoftDist" Grid.Column="1" Content="Limpar SoftwareDistribution" Style="{StaticResource PrimaryAccentButton}" Click="BtnLimparSoftwareDistribution_Click" />
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -618,7 +660,308 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- 8. TELA LOGS -->
+                    <!-- 8. TELA INICIALIZAÇÃO (STARTUP APPS) -->
+                    <StackPanel x:Name="ViewStartup" Visibility="Collapsed">
+                        <Border Style="{StaticResource ActionCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtStartupSummaryTitle" Text="Programas com Inicialização Automática" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtStartupSummaryDesc" Text="Desative programas pesados para acelerar a inicialização do Windows sem desinstalá-los." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button x:Name="BtnStartupRefresh" Content="🔄 Recarregar Lista" Style="{StaticResource PrimaryAccentButton}" Click="BtnStartupRefresh_Click" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Lista de Itens de Inicialização -->
+                        <ItemsControl x:Name="ListStartupItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource ActionCard}" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Informações do Aplicativo -->
+                                            <StackPanel VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,10,0" />
+                                                    
+                                                    <!-- Badge de Status Ativo / Desativado -->
+                                                    <Border CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#1F2A3D" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                                        <Setter Property="Background" Value="#2D2224" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock FontSize="11" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="● Ativo" />
+                                                                    <Setter Property="Foreground" Value="{StaticResource Success}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                                            <Setter Property="Text" Value="○ Desativado" />
+                                                                            <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+
+                                                    <!-- Badge do Local (HKCU, HKLM, Pasta) -->
+                                                    <Border Background="#21262D" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4" Padding="6,2">
+                                                        <TextBlock Text="{Binding LocationDisplayName}" FontSize="10" Foreground="{StaticResource TextMuted}" />
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <!-- Alerta de arquivo órfão se o executável foi deletado -->
+                                                <TextBlock Text="⚠️ Executável não encontrado no disco (resto de programa desinstalado)" 
+                                                           FontSize="11" Foreground="{StaticResource Warning}" Margin="0,0,0,4">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding FileExists}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+
+                                                <!-- Caminho do Comando Registrado -->
+                                                <TextBlock Text="{Binding Command}" FontFamily="Consolas, Cascadia Code, Courier New" FontSize="11" Foreground="{StaticResource TextMuted}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <!-- Botões de Ação por Item -->
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <!-- Botão Alternar Status (Ativar / Desativar) -->
+                                                <Button Padding="10,6" Margin="0,0,6,0" Click="BtnToggleStartup_Click" Tag="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                                                            <Setter Property="Content" Value="Desativar" />
+                                                            <Setter Property="Background" Value="#B62324" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                                    <Setter Property="Content" Value="Ativar" />
+                                                                    <Setter Property="Background" Value="#238636" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+
+                                                <!-- Botão Localizar no Explorer -->
+                                                <Button Content="📂" ToolTip="Abrir pasta no Windows Explorer" Style="{StaticResource SecondaryButton}" Padding="8,6" Margin="0,0,6,0" Click="BtnOpenStartupLocation_Click" Tag="{Binding}" />
+
+                                                <!-- Botão Excluir Entrada -->
+                                                <Button Content="🗑️" ToolTip="Excluir permanentemente" Style="{StaticResource SecondaryButton}" Padding="8,6" Click="BtnDeleteStartup_Click" Tag="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- 9. TELA SERVIÇOS DO SISTEMA (WINDOWS & NÃO-WINDOWS) -->
+                    <StackPanel x:Name="ViewServicos" Visibility="Collapsed">
+                        <Border Style="{StaticResource ActionCard}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <TextBlock x:Name="TxtServicosHeaderTitle" Text="Gerenciador de Serviços do Sistema" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtServicosHeaderDesc" Text="Habilite, desabilite, inicie ou interrompa serviços em segundo plano com filtro inteligente de terceiros." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="BtnServicosOpenMsc" Content="⚙️ services.msc" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnServicosOpenMsc_Click" />
+                                    <Button x:Name="BtnServicosRefresh" Content="🔄 Recarregar" Style="{StaticResource PrimaryAccentButton}" Click="BtnServicosRefresh_Click" />
+                                </StackPanel>
+
+                                <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Checkbox Ocultar Serviços Microsoft -->
+                                    <CheckBox x:Name="ChkHideMsServices" Content="🛡️ Ocultar serviços da Microsoft (Exibir apenas terceiros)" 
+                                              IsChecked="True" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" 
+                                              VerticalAlignment="Center" Margin="0,0,16,0" Checked="FilterServices_Changed" Unchecked="FilterServices_Changed" />
+
+                                    <!-- Filtro por Modo de Inicialização / Estado -->
+                                    <ComboBox x:Name="CmbServiceFilter" Width="230" Margin="0,0,12,0" VerticalAlignment="Center" 
+                                              SelectionChanged="FilterServices_Changed">
+                                        <ComboBoxItem x:Name="CmbItemAllServices" Content="Todos os Modos" IsSelected="True" />
+                                        <ComboBoxItem x:Name="CmbItemAutoOnly" Content="Apenas Início com o SO (Auto)" />
+                                        <ComboBoxItem x:Name="CmbItemRunningOnly" Content="Apenas em Execução (Ativos)" />
+                                    </ComboBox>
+
+                                    <!-- Campo de Busca por Texto -->
+                                    <TextBox x:Name="TxtSearchServices" Grid.Column="2" VerticalAlignment="Center" 
+                                             Padding="8,6" Background="{StaticResource BgDark}" Foreground="{StaticResource TextPrimary}" 
+                                             BorderBrush="{StaticResource Border}" TextChanged="TxtSearchServices_TextChanged" />
+
+                                    <!-- Contador de Resultados -->
+                                    <TextBlock x:Name="TxtServicesCount" Grid.Column="3" Text="Exibindo 0 serviços" 
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Lista de Serviços -->
+                        <ItemsControl x:Name="ListServicesItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource ActionCard}" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <!-- Nome Amigável do Serviço -->
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,8,0" TextTrimming="CharacterEllipsis" MaxWidth="440" />
+
+                                                    <!-- Badge Running / Stopped -->
+                                                    <Border CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#1F2A3D" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsRunning}" Value="False">
+                                                                        <Setter Property="Background" Value="#2D2224" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock FontSize="10" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="● Em Execução" />
+                                                                    <Setter Property="Foreground" Value="{StaticResource Success}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsRunning}" Value="False">
+                                                                            <Setter Property="Text" Value="○ Parado" />
+                                                                            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+
+                                                    <!-- Badge Tipo (Microsoft vs Terceiros) -->
+                                                    <Border CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#1C2D42" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsMicrosoftService}" Value="False">
+                                                                        <Setter Property="Background" Value="#382E1E" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock FontSize="10" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="Windows / Microsoft" />
+                                                                    <Setter Property="Foreground" Value="#58A6FF" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsMicrosoftService}" Value="False">
+                                                                            <Setter Property="Text" Value="Terceiros / Não-Windows" />
+                                                                            <Setter Property="Foreground" Value="#E3B341" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+
+                                                    <!-- Badge Modo Inicialização -->
+                                                    <Border Background="#21262D" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4" Padding="6,2">
+                                                        <TextBlock Text="{Binding StartModeDisplayName}" FontSize="10" Foreground="{StaticResource TextMuted}" />
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <!-- Descrição do Serviço -->
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,0,0,4" />
+
+                                                <!-- Identificador Técnico e Executável -->
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name, StringFormat='ID: {0}'}" FontFamily="Consolas, Cascadia Code, Courier New" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,0,12,0" />
+                                                    <TextBlock Text="{Binding PathName}" FontFamily="Consolas, Cascadia Code, Courier New" FontSize="11" Foreground="#8B949E" TextTrimming="CharacterEllipsis" MaxWidth="500" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Botões de Ação por Serviço -->
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <!-- Botão Iniciar / Parar Serviço -->
+                                                <Button Padding="10,6" Margin="0,0,6,0" Click="BtnToggleServiceState_Click" Tag="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                                                            <Setter Property="Content" Value="⏹️ Parar" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsRunning}" Value="False">
+                                                                    <Setter Property="Content" Value="▶️ Iniciar" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+
+                                                <!-- Botão Alternar Inicialização (Desativar / Ativar Auto) -->
+                                                <Button Padding="10,6" Click="BtnToggleServiceStartup_Click" Tag="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                                                            <Setter Property="Content" Value="Desativar" />
+                                                            <Setter Property="Background" Value="#B62324" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsAutomatic}" Value="False">
+                                                                    <Setter Property="Content" Value="Ativar (Auto)" />
+                                                                    <Setter Property="Background" Value="#238636" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- 10. TELA LOGS -->
                     <StackPanel x:Name="ViewLogs" Visibility="Collapsed">
                         <Border Style="{StaticResource ActionCard}">
                             <Grid>

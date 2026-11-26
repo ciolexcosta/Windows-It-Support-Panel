@@ -68,6 +68,100 @@ Write-Host '(Arquivos em uso ou com menos de 24h foram mantidos / Locked files o
 ";
 
     /// <summary>
+    /// [PT-BR] Limpeza segura de caches de navegadores (Chrome, Edge, Firefox) sem deslogar contas nem apagar senhas ou favoritos.
+    /// [EN]    Safe browser cache cleanup (Chrome, Edge, Firefox) without logging out accounts or deleting passwords/bookmarks.
+    /// </summary>
+    public static string ScriptLimparCacheNavegadores => HelperFunctions + @"
+Write-Host 'Iniciando limpeza segura de cache dos navegadores / Starting browser cache cleanup...'
+$usuario = Obter-UsuarioLogado
+if (-not ($usuario -and $usuario.Perfil)) {
+    Write-Host '[ERRO] Usuario ativo nao detectado / Active user profile not found.'
+    return
+}
+
+# [PT-BR] Verifica se ha navegadores em execucao e avisa o operador
+# [EN]    Checks if browsers are currently running and notifies operator
+$navegadoresAbertos = Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue
+if ($navegadoresAbertos) {
+    Write-Host '[AVISO] Navegadores abertos detectados. Feche-os para liberar 100% dos arquivos.'
+    Write-Host '[WARNING] Open browsers detected. Close them to allow full cache cleanup.'
+}
+
+$pastasCaches = @(
+    # Google Chrome Cache
+    (Join-Path $usuario.Perfil 'AppData\Local\Google\Chrome\User Data\Default\Cache'),
+    (Join-Path $usuario.Perfil 'AppData\Local\Google\Chrome\User Data\Default\Code Cache'),
+    (Join-Path $usuario.Perfil 'AppData\Local\Google\Chrome\User Data\ShaderCache'),
+
+    # Microsoft Edge Cache
+    (Join-Path $usuario.Perfil 'AppData\Local\Microsoft\Edge\User Data\Default\Cache'),
+    (Join-Path $usuario.Perfil 'AppData\Local\Microsoft\Edge\User Data\Default\Code Cache'),
+    (Join-Path $usuario.Perfil 'AppData\Local\Microsoft\Edge\User Data\ShaderCache')
+)
+
+# Mozilla Firefox Cache (Pastas de perfil dinamicas)
+$caminhoFirefox = Join-Path $usuario.Perfil 'AppData\Local\Mozilla\Firefox\Profiles'
+if (Test-Path $caminhoFirefox) {
+    Get-ChildItem $caminhoFirefox -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+        $pastasCaches += Join-Path $_.FullName 'cache2'
+    }
+}
+
+$totalLiberado = 0
+foreach ($p in $pastasCaches) {
+    if (Test-Path $p) {
+        Write-Host ""Limpando / Cleaning: $p ...""
+        $antes = Tamanho-Pasta $p
+        Get-ChildItem $p -Recurse -Force -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        $depois = Tamanho-Pasta $p
+        $liberado = [math]::Max(0, $antes - $depois)
+        $totalLiberado += $liberado
+        Write-Host (""  Liberado: {0}"" -f (MB $liberado))
+    }
+}
+
+Write-Host '----------------------------------------'
+Write-Host ""TOTAL DE CACHE DE NAVEGADORES LIBERADO: $(MB $totalLiberado)""
+Write-Host '[OK] Cookies, contas conectadas, senhas e favoritos foram mantidos 100% intactos!'
+";
+
+    /// <summary>
+    /// [PT-BR] Limpeza do diretorio SoftwareDistribution\Download do Windows Update para destravar atualizacoes e liberar espaco.
+    /// [EN]    Cleanup of Windows Update SoftwareDistribution\Download directory to resolve stuck updates and free storage.
+    /// </summary>
+    public static string ScriptLimparSoftwareDistribution => HelperFunctions + @"
+Write-Host 'Iniciando limpeza da pasta SoftwareDistribution do Windows Update...'
+$caminhoDownload = Join-Path $env:windir 'SoftwareDistribution\Download'
+
+if (-not (Test-Path $caminhoDownload)) {
+    Write-Host '[AVISO] Pasta SoftwareDistribution\Download nao encontrada.'
+    return
+}
+
+$tamanhoAntes = Tamanho-Pasta $caminhoDownload
+Write-Host (""Tamanho atual do cache de updates: {0}"" -f (MB $tamanhoAntes))
+
+Write-Host 'Parando servico do Windows Update (wuauserv e BITS)...'
+Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
+Stop-Service BITS -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
+
+Write-Host 'Esvaziando arquivos baixados de atualizacoes...'
+Get-ChildItem $caminhoDownload -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host 'Reiniciando servicos de atualizacao...'
+Start-Service wuauserv -ErrorAction SilentlyContinue
+Start-Service BITS -ErrorAction SilentlyContinue
+
+$tamanhoDepois = Tamanho-Pasta $caminhoDownload
+$liberado = [math]::Max(0, $tamanhoAntes - $tamanhoDepois)
+
+Write-Host '----------------------------------------'
+Write-Host ""TOTAL LIBERADO EM SOFTWAREDISTRIBUTION: $(MB $liberado)""
+Write-Host '[OK] Cache do Windows Update limpo com sucesso e servicos reiniciados!'
+";
+
+    /// <summary>
     /// [PT-BR] Verificacao de integridade e reparo de arquivos corrompidos do sistema (SFC).
     /// [EN]    System File Checker scan and automated file repair (SFC).
     /// </summary>

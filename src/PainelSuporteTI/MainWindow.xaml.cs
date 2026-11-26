@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _cts;
     private bool _isExecuting = false;
     private string _currentActionName = "";
+    private System.Collections.Generic.List<PainelSuporteTI.Models.WindowsServiceItem> _todosServicos = new();
 
     public MainWindow()
     {
@@ -99,6 +100,8 @@ public partial class MainWindow : Window
         TxtNavDiagnostico.Text = LocalizationService.Get("NavDiagnostico");
         TxtNavDrivers.Text = LocalizationService.Get("NavDrivers");
         TxtNavM365.Text = LocalizationService.Get("NavM365");
+        TxtNavStartup.Text = LocalizationService.Get("NavStartup");
+        TxtNavServicos.Text = LocalizationService.Get("NavServicos");
         TxtNavLogs.Text = LocalizationService.Get("NavLogs");
 
         // Dashboard
@@ -149,6 +152,14 @@ public partial class MainWindow : Window
         TxtManutSmartTitle.Text = LocalizationService.Get("ManutSmartTitle");
         TxtManutSmartDesc.Text = LocalizationService.Get("ManutSmartDesc");
         BtnManutSmart.Content = LocalizationService.Get("ManutSmartBtn");
+
+        TxtManutBrowserCacheTitle.Text = LocalizationService.Get("ManutBrowserCacheTitle");
+        TxtManutBrowserCacheDesc.Text = LocalizationService.Get("ManutBrowserCacheDesc");
+        BtnManutBrowserCache.Content = LocalizationService.Get("ManutBrowserCacheBtn");
+
+        TxtManutSoftDistTitle.Text = LocalizationService.Get("ManutSoftDistTitle");
+        TxtManutSoftDistDesc.Text = LocalizationService.Get("ManutSoftDistDesc");
+        BtnManutSoftDist.Content = LocalizationService.Get("ManutSoftDistBtn");
 
         // Rede / Network
         TxtRedeResetTitle.Text = LocalizationService.Get("RedeResetTitle");
@@ -237,6 +248,19 @@ public partial class MainWindow : Window
         BtnLogsOpenFolder.Content = LocalizationService.Get("LogsOpenFolderBtn");
         BtnLogsReload.Content = LocalizationService.Get("LogsReloadBtn");
 
+        // Inicializacao / Startup
+        BtnStartupRefresh.Content = LocalizationService.Get("StartupRefreshBtn");
+
+        // Servicos / Services
+        TxtServicosHeaderTitle.Text = LocalizationService.Get("TitleServicos");
+        TxtServicosHeaderDesc.Text = LocalizationService.Get("SubServicos");
+        ChkHideMsServices.Content = LocalizationService.Get("ServicosFilterHideMs");
+        CmbItemAllServices.Content = LocalizationService.Get("ServicosFilterAll");
+        CmbItemAutoOnly.Content = LocalizationService.Get("ServicosFilterAuto");
+        CmbItemRunningOnly.Content = LocalizationService.Get("ServicosFilterRunning");
+        BtnServicosOpenMsc.Content = LocalizationService.Get("ServicosBtnOpenMsc");
+        BtnServicosRefresh.Content = LocalizationService.Get("ServicosBtnRefresh");
+
         // Terminal
         LblTerminalHeader.Text = LocalizationService.Get("TerminalHeader");
         BtnCopiarTerminal.Content = LocalizationService.Get("TerminalBtnCopy");
@@ -296,6 +320,16 @@ public partial class MainWindow : Window
         {
             TxtViewTitle.Text = LocalizationService.Get("TitleM365");
             TxtViewSubtitle.Text = LocalizationService.Get("SubM365");
+        }
+        else if (NavStartup.IsChecked == true)
+        {
+            TxtViewTitle.Text = LocalizationService.Get("TitleStartup");
+            TxtViewSubtitle.Text = LocalizationService.Get("SubStartup");
+        }
+        else if (NavServicos.IsChecked == true)
+        {
+            TxtViewTitle.Text = LocalizationService.Get("TitleServicos");
+            TxtViewSubtitle.Text = LocalizationService.Get("SubServicos");
         }
         else if (NavLogs.IsChecked == true)
         {
@@ -373,6 +407,8 @@ public partial class MainWindow : Window
         ViewDiagnostico.Visibility = Visibility.Collapsed;
         ViewDrivers.Visibility = Visibility.Collapsed;
         ViewM365.Visibility = Visibility.Collapsed;
+        ViewStartup.Visibility = Visibility.Collapsed;
+        ViewServicos.Visibility = Visibility.Collapsed;
         ViewLogs.Visibility = Visibility.Collapsed;
 
         if (NavDashboard.IsChecked == true)
@@ -402,6 +438,16 @@ public partial class MainWindow : Window
         else if (NavM365.IsChecked == true)
         {
             ViewM365.Visibility = Visibility.Visible;
+        }
+        else if (NavStartup.IsChecked == true)
+        {
+            ViewStartup.Visibility = Visibility.Visible;
+            _ = CarregarItensInicializacaoAsync();
+        }
+        else if (NavServicos.IsChecked == true)
+        {
+            ViewServicos.Visibility = Visibility.Visible;
+            _ = CarregarServicosAsync();
         }
         else if (NavLogs.IsChecked == true)
         {
@@ -583,6 +629,36 @@ public partial class MainWindow : Window
     {
         var nomeAcao = LocalizationService.IsEnglish ? "Physical Disk Health (SMART)" : "Saúde Física dos Discos (SMART)";
         await ExecutarScriptAsync(nomeAcao, SupportActions.ScriptSaudeDisco);
+    }
+
+    private async void BtnLimparBrowserCache_Click(object sender, RoutedEventArgs e)
+    {
+        var confirmMsg = LocalizationService.IsEnglish
+            ? "Clear temporary cache files for Chrome, Edge and Firefox? Logged accounts, passwords and bookmarks will remain intact."
+            : "Limpar arquivos temporários de cache do Chrome, Edge e Firefox? Contas conectadas, senhas e favoritos serão mantidos intactos.";
+        var confirmTitle = LocalizationService.IsEnglish ? "Browser Cache Cleanup" : "Limpeza de Navegadores";
+
+        if (MessageBox.Show(confirmMsg, confirmTitle, MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+        {
+            var nomeAcao = LocalizationService.IsEnglish ? "Browser Cache Cleanup" : "Limpeza de Cache de Navegadores";
+            await ExecutarScriptAsync(nomeAcao, SupportActions.ScriptLimparCacheNavegadores);
+            await CarregarDashboardAsync();
+        }
+    }
+
+    private async void BtnLimparSoftwareDistribution_Click(object sender, RoutedEventArgs e)
+    {
+        var confirmMsg = LocalizationService.IsEnglish
+            ? "Stop Windows Update service, purge C:\\Windows\\SoftwareDistribution\\Download and restart service? (Helps fix stuck updates)."
+            : "Parar o serviço do Windows Update, esvaziar a pasta SoftwareDistribution\\Download e reiniciar o serviço? (Ajuda a destravar atualizações).";
+        var confirmTitle = LocalizationService.IsEnglish ? "Windows Update Cache" : "Limpeza do Windows Update";
+
+        if (MessageBox.Show(confirmMsg, confirmTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+        {
+            var nomeAcao = LocalizationService.IsEnglish ? "Windows Update Cache Cleanup" : "Limpeza de Cache do Windows Update";
+            await ExecutarScriptAsync(nomeAcao, SupportActions.ScriptLimparSoftwareDistribution);
+            await CarregarDashboardAsync();
+        }
     }
 
     // =========================================================================
@@ -793,6 +869,258 @@ public partial class MainWindow : Window
                 ? $"[!] Logs folder does not exist yet: {dir}"
                 : $"[!] Pasta de logs ainda não existe: {dir}";
             AdicionarLinhaTerminal(msg, true);
+        }
+    }
+
+    // =========================================================================
+    // [PT-BR] ROTINAS: GERENCIADOR DE INICIALIZACAO (STARTUP APPS)
+    // [EN]    ROUTINES: STARTUP APPLICATIONS MANAGER
+    // =========================================================================
+
+    /// <summary>
+    /// [PT-BR] Carrega a lista de programas de inicializacao automatica e vincula ao ItemsControl da interface.
+    /// [EN]    Loads the automatic startup programs list and binds it to the UI ItemsControl.
+    /// </summary>
+    private async Task CarregarItensInicializacaoAsync()
+    {
+        try
+        {
+            var itens = await StartupManagerService.ListarItensInicializacaoAsync();
+            ListStartupItems.ItemsSource = itens;
+
+            var msg = LocalizationService.IsEnglish
+                ? $"[OK] Startup applications list refreshed ({itens.Count} items found)."
+                : $"[OK] Lista de inicialização carregada ({itens.Count} itens encontrados).";
+            AdicionarLinhaTerminal(msg, false);
+        }
+        catch (Exception ex)
+        {
+            AdicionarLinhaTerminal($"[!] Erro ao carregar inicialização / Startup error: {ex.Message}", true);
+        }
+    }
+
+    private async void BtnStartupRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        await CarregarItensInicializacaoAsync();
+    }
+
+    private async void BtnToggleStartup_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is PainelSuporteTI.Models.StartupItem item)
+        {
+            var sucesso = StartupManagerService.AlternarStatusItem(item);
+            if (sucesso)
+            {
+                var statusTxt = item.IsEnabled
+                    ? (LocalizationService.IsEnglish ? "Enabled" : "Ativado")
+                    : (LocalizationService.IsEnglish ? "Disabled" : "Desativado");
+                
+                AdicionarLinhaTerminal($"[OK] {item.Name} -> {statusTxt}", false);
+                await CarregarItensInicializacaoAsync();
+            }
+            else
+            {
+                var erroTxt = LocalizationService.IsEnglish
+                    ? $"[!] Could not change status of {item.Name}. Make sure the panel is running as Administrator."
+                    : $"[!] Não foi possível alterar status de {item.Name}. Verifique se o painel está como Administrador.";
+                AdicionarLinhaTerminal(erroTxt, true);
+            }
+        }
+    }
+
+    private void BtnOpenStartupLocation_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is PainelSuporteTI.Models.StartupItem item)
+        {
+            StartupManagerService.AbrirLocalArquivo(item);
+            var msg = LocalizationService.IsEnglish
+                ? $"[OK] Location opened in Windows Explorer: {item.Name}"
+                : $"[OK] Local aberto no Windows Explorer: {item.Name}";
+            AdicionarLinhaTerminal(msg, false);
+        }
+    }
+
+    private async void BtnDeleteStartup_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is PainelSuporteTI.Models.StartupItem item)
+        {
+            var confirmMsg = LocalizationService.IsEnglish
+                ? $"Permanently delete startup entry for '{item.Name}'?"
+                : $"Excluir permanentemente a entrada de inicialização de '{item.Name}'?";
+            var confirmTitle = LocalizationService.IsEnglish ? "Confirm Deletion" : "Confirmar Exclusão";
+
+            if (MessageBox.Show(confirmMsg, confirmTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            {
+                var sucesso = StartupManagerService.ExcluirItem(item);
+                if (sucesso)
+                {
+                    var msg = LocalizationService.IsEnglish
+                        ? $"[OK] Startup entry permanently deleted: {item.Name}"
+                        : $"[OK] Entrada de inicialização excluída: {item.Name}";
+                    AdicionarLinhaTerminal(msg, false);
+                    await CarregarItensInicializacaoAsync();
+                }
+                else
+                {
+                    var erroTxt = LocalizationService.IsEnglish
+                        ? $"[!] Failed to delete startup entry for {item.Name}."
+                        : $"[!] Falha ao excluir entrada de {item.Name}.";
+                    AdicionarLinhaTerminal(erroTxt, true);
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // [PT-BR] ROTINAS: GERENCIADOR DE SERVICOS DO WINDOWS E TERCEIROS
+    // [EN]    ROUTINES: WINDOWS AND THIRD-PARTY SERVICES MANAGER
+    // =========================================================================
+
+    /// <summary>
+    /// [PT-BR] Consulta a lista de todos os servicos do Windows via WMI e aplica os filtros ativos na interface.
+    /// [EN]    Queries all Windows services list via WMI and applies active UI filters.
+    /// </summary>
+    private async Task CarregarServicosAsync()
+    {
+        try
+        {
+            var msgCarregando = LocalizationService.IsEnglish
+                ? "Querying system services via WMI, please wait..."
+                : "Consultando serviços do sistema via WMI, aguarde...";
+            AdicionarLinhaTerminal(msgCarregando, false);
+
+            _todosServicos = await ServicesManagerService.ListarServicosAsync();
+            AplicarFiltroServicos();
+
+            var msg = LocalizationService.IsEnglish
+                ? $"[OK] System services loaded ({_todosServicos.Count} total services found)."
+                : $"[OK] Serviços do sistema carregados ({_todosServicos.Count} serviços encontrados no total).";
+            AdicionarLinhaTerminal(msg, false);
+        }
+        catch (Exception ex)
+        {
+            AdicionarLinhaTerminal($"[!] Erro ao carregar servicos / Services error: {ex.Message}", true);
+        }
+    }
+
+    /// <summary>
+    /// [PT-BR] Aplica os filtros selecionados pelo usuario (ocultar Microsoft, modo de inicializacao e busca por texto).
+    /// [EN]    Applies user-selected filters (hide Microsoft, startup mode, and text search).
+    /// </summary>
+    private void AplicarFiltroServicos()
+    {
+        if (ListServicesItems == null || TxtServicesCount == null) return;
+
+        bool ocultarMs = ChkHideMsServices.IsChecked == true;
+        int filtroModo = CmbServiceFilter?.SelectedIndex ?? 0;
+        string textoBusca = TxtSearchServices?.Text?.Trim().ToLowerInvariant() ?? string.Empty;
+
+        var filtrados = new System.Collections.Generic.List<PainelSuporteTI.Models.WindowsServiceItem>();
+
+        foreach (var svc in _todosServicos)
+        {
+            // [PT-BR] Filtro 1: Ocultar servicos nativos da Microsoft / Windows
+            // [EN]    Filter 1: Hide native Microsoft / Windows services
+            if (ocultarMs && svc.IsMicrosoftService)
+            {
+                continue;
+            }
+
+            // [PT-BR] Filtro 2: Modo de inicializacao ou estado
+            // [EN]    Filter 2: Startup mode or state
+            if (filtroModo == 1 && !svc.IsAutomatic) // Apenas Auto / Only Auto
+            {
+                continue;
+            }
+            if (filtroModo == 2 && !svc.IsRunning) // Apenas em Execucao / Only Running
+            {
+                continue;
+            }
+
+            // [PT-BR] Filtro 3: Busca por texto (Nome, DisplayName ou Path)
+            // [EN]    Filter 3: Text search (Name, DisplayName or Path)
+            if (!string.IsNullOrEmpty(textoBusca))
+            {
+                bool match = svc.DisplayName.ToLowerInvariant().Contains(textoBusca) ||
+                             svc.Name.ToLowerInvariant().Contains(textoBusca) ||
+                             svc.PathName.ToLowerInvariant().Contains(textoBusca);
+                if (!match) continue;
+            }
+
+            filtrados.Add(svc);
+        }
+
+        ListServicesItems.ItemsSource = filtrados;
+        TxtServicesCount.Text = string.Format(LocalizationService.Get("ServicosCountFormat"), filtrados.Count, _todosServicos.Count);
+    }
+
+    private void FilterServices_Changed(object sender, RoutedEventArgs e)
+    {
+        AplicarFiltroServicos();
+    }
+
+    private void TxtSearchServices_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        AplicarFiltroServicos();
+    }
+
+    private async void BtnServicosRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        await CarregarServicosAsync();
+    }
+
+    private void BtnServicosOpenMsc_Click(object sender, RoutedEventArgs e)
+    {
+        ServicesManagerService.AbrirServicesMsc();
+        var msg = LocalizationService.IsEnglish ? "[OK] services.msc opened." : "[OK] services.msc aberto.";
+        AdicionarLinhaTerminal(msg, false);
+    }
+
+    private async void BtnToggleServiceState_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is PainelSuporteTI.Models.WindowsServiceItem item)
+        {
+            var sucesso = await ServicesManagerService.AlternarEstadoExecucaoServicoAsync(item);
+            if (sucesso)
+            {
+                var estadoTxt = item.IsRunning
+                    ? (LocalizationService.IsEnglish ? "Started" : "Iniciado")
+                    : (LocalizationService.IsEnglish ? "Stopped" : "Parado");
+                
+                AdicionarLinhaTerminal($"[OK] {item.DisplayName} ({item.Name}) -> {estadoTxt}", false);
+                AplicarFiltroServicos();
+            }
+            else
+            {
+                var erroTxt = LocalizationService.IsEnglish
+                    ? $"[!] Failed to change execution state of '{item.DisplayName}'. Verify administrative privileges."
+                    : $"[!] Falha ao alterar estado de '{item.DisplayName}'. Verifique se está executando como Administrador.";
+                AdicionarLinhaTerminal(erroTxt, true);
+            }
+        }
+    }
+
+    private async void BtnToggleServiceStartup_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is PainelSuporteTI.Models.WindowsServiceItem item)
+        {
+            var sucesso = await ServicesManagerService.AlternarInicializacaoServicoAsync(item);
+            if (sucesso)
+            {
+                var modoTxt = item.IsAutomatic
+                    ? (LocalizationService.IsEnglish ? "Automatic (With OS)" : "Automático (Com o SO)")
+                    : (LocalizationService.IsEnglish ? "Disabled" : "Desativado");
+                
+                AdicionarLinhaTerminal($"[OK] {item.DisplayName} ({item.Name}) startup mode -> {modoTxt}", false);
+                AplicarFiltroServicos();
+            }
+            else
+            {
+                var erroTxt = LocalizationService.IsEnglish
+                    ? $"[!] Failed to change startup mode of '{item.DisplayName}'. Verify administrative privileges."
+                    : $"[!] Falha ao alterar inicialização de '{item.DisplayName}'. Verifique privilégios de Administrador.";
+                AdicionarLinhaTerminal(erroTxt, true);
+            }
         }
     }
 }

@@ -38,11 +38,19 @@ public static class LocalizationService
         ["NavDiagnostico"] = "Diagnóstico & Hardware",
         ["NavDrivers"] = "Drivers & Updates",
         ["NavM365"] = "Microsoft 365 & Teams",
+        ["NavStartup"] = "Inicialização / Startup",
+        ["NavServicos"] = "Serviços do Sistema",
         ["NavLogs"] = "Registros de Log",
 
         // Títulos e Subtítulos de Telas
         ["TitleDashboard"] = "Visão Geral do Sistema",
         ["SubDashboard"] = "Diagnóstico rápido e atalhos para as rotinas mais frequentes.",
+
+        ["TitleStartup"] = "Gerenciador de Programas de Inicialização",
+        ["SubStartup"] = "Controle quais aplicativos iniciam com o Windows para acelerar a inicialização da máquina.",
+
+        ["TitleServicos"] = "Gerenciador de Serviços do Sistema",
+        ["SubServicos"] = "Monitore, ative, desative, inicie e pare serviços com filtro inteligente para ocultar componentes da Microsoft.",
 
         ["TitleManutencao"] = "Manutenção e Otimização de Disco",
         ["SubManutencao"] = "Limpeza de arquivos temporários, reparo do Windows (SFC / DISM) e integridade de disco.",
@@ -113,6 +121,14 @@ public static class LocalizationService
         ["ManutSmartTitle"] = "Saúde Física e Confiabilidade do Disco (SMART)",
         ["ManutSmartDesc"] = "Exibe temperatura, porcentagem de desgaste de SSDs e contadores de erro físico.",
         ["ManutSmartBtn"] = "Consultar SMART",
+
+        ["ManutBrowserCacheTitle"] = "Limpeza de Cache de Navegadores (Chrome, Edge, Firefox)",
+        ["ManutBrowserCacheDesc"] = "Limpa caches de imagens e scripts temporários sem deslogar as contas, senhas salvas ou favoritos.",
+        ["ManutBrowserCacheBtn"] = "Limpar Navegadores",
+
+        ["ManutSoftDistTitle"] = "Limpeza do Cache do Windows Update (SoftwareDistribution)",
+        ["ManutSoftDistDesc"] = "Para o serviço de update, esvazia os downloads acumulados em C:\\Windows\\SoftwareDistribution\\Download e reinicia o serviço.",
+        ["ManutSoftDistBtn"] = "Limpar SoftwareDistribution",
 
         // Rede
         ["RedeResetTitle"] = "Reset Completo da Pilha de Rede",
@@ -201,6 +217,39 @@ public static class LocalizationService
         ["LogsOpenFolderBtn"] = "📂 Abrir Pasta",
         ["LogsReloadBtn"] = "🔄 Recarregar",
 
+        // Inicialização / Startup
+        ["StartupRefreshBtn"] = "🔄 Recarregar Lista",
+        ["StartupColName"] = "Aplicativo",
+        ["StartupColLocation"] = "Origem / Local",
+        ["StartupColStatus"] = "Status",
+        ["StartupBtnDisable"] = "Desativar",
+        ["StartupBtnEnable"] = "Ativar",
+        ["StartupBtnOpenFolder"] = "📂 Localizar",
+        ["StartupBtnDelete"] = "🗑️",
+        ["StartupStatusEnabled"] = "Ativo",
+        ["StartupStatusDisabled"] = "Desativado",
+        ["StartupOrphanWarning"] = "⚠️ Arquivo não encontrado (Resto de programa)",
+        ["StartupConfirmDelete"] = "Deseja excluir permanentemente esta entrada de inicialização?",
+        ["StartupDeleteTitle"] = "Excluir Inicialização",
+
+        // Serviços / Services
+        ["ServicosFilterHideMs"] = "🛡️ Ocultar serviços da Microsoft (Exibir apenas terceiros)",
+        ["ServicosFilterAll"] = "Todos os Modos",
+        ["ServicosFilterAuto"] = "Apenas Início com o SO (Automático)",
+        ["ServicosFilterRunning"] = "Apenas em Execução (Ativos)",
+        ["ServicosSearchPlaceholder"] = "Buscar por nome do serviço ou executável...",
+        ["ServicosBtnRefresh"] = "🔄 Recarregar",
+        ["ServicosBtnOpenMsc"] = "⚙️ services.msc",
+        ["ServicosBtnStart"] = "▶️ Iniciar",
+        ["ServicosBtnStop"] = "⏹️ Parar",
+        ["ServicosBtnDisable"] = "Desativar",
+        ["ServicosBtnEnable"] = "Ativar (Auto)",
+        ["ServicosBadgeRunning"] = "● Em Execução",
+        ["ServicosBadgeStopped"] = "○ Parado",
+        ["ServicosBadgeThirdParty"] = "Terceiros / Não-Windows",
+        ["ServicosBadgeMicrosoft"] = "Windows / Microsoft",
+        ["ServicosCountFormat"] = "Exibindo {0} de {1} serviços",
+
         // Terminal
         ["TerminalHeader"] = "📟 TERMINAL / SAÍDA EM TEMPO REAL",
         ["TerminalReady"] = "Pronto",
@@ -235,11 +284,19 @@ public static class LocalizationService
         ["NavDiagnostico"] = "Diagnostics & Hardware",
         ["NavDrivers"] = "Drivers & Updates",
         ["NavM365"] = "Microsoft 365 & Teams",
+        ["NavStartup"] = "Startup Apps",
+        ["NavServicos"] = "System Services",
         ["NavLogs"] = "Audit Logs",
 
         // Screen Titles and Subtitles
         ["TitleDashboard"] = "System Overview",
         ["SubDashboard"] = "Quick diagnostics and one-click shortcuts for frequent routines.",
+
+        ["TitleStartup"] = "Windows Startup Applications Manager",
+        ["SubStartup"] = "Control which software applications launch automatically to speed up boot times.",
+
+        ["TitleServicos"] = "System Services Manager",
+        ["SubServicos"] = "Monitor, enable, disable, start, and stop services with smart filtering to hide Microsoft components.",
 
         ["TitleManutencao"] = "Maintenance & Disk Optimization",
         ["SubManutencao"] = "Temporary files cleanup, Windows image repair (SFC / DISM) and disk integrity.",
@@ -310,6 +367,14 @@ public static class LocalizationService
         ["ManutSmartTitle"] = "Physical Disk Health & Reliability (SMART)",
         ["ManutSmartDesc"] = "Displays temperature, SSD wear percentage and hardware read error counters.",
         ["ManutSmartBtn"] = "Check SMART",
+
+        ["ManutBrowserCacheTitle"] = "Browser Cache Cleanup (Chrome, Edge, Firefox)",
+        ["ManutBrowserCacheDesc"] = "Purges cached media and temporary script files without logging out user sessions, passwords or bookmarks.",
+        ["ManutBrowserCacheBtn"] = "Clean Browsers",
+
+        ["ManutSoftDistTitle"] = "Windows Update Cache Cleanup (SoftwareDistribution)",
+        ["ManutSoftDistDesc"] = "Stops update service, purges accumulated downloads in C:\\Windows\\SoftwareDistribution\\Download and restarts service.",
+        ["ManutSoftDistBtn"] = "Purge Update Cache",
 
         // Network
         ["RedeResetTitle"] = "Full Network Stack Reset",
@@ -397,6 +462,39 @@ public static class LocalizationService
         ["LogsHistoryDesc"] = "Records date, time, workstation, operator and action in C:\\ProgramData\\PainelTI\\painel.log",
         ["LogsOpenFolderBtn"] = "📂 Open Folder",
         ["LogsReloadBtn"] = "🔄 Reload",
+
+        // Startup
+        ["StartupRefreshBtn"] = "🔄 Refresh List",
+        ["StartupColName"] = "Application",
+        ["StartupColLocation"] = "Location",
+        ["StartupColStatus"] = "Status",
+        ["StartupBtnDisable"] = "Disable",
+        ["StartupBtnEnable"] = "Enable",
+        ["StartupBtnOpenFolder"] = "📂 Locate",
+        ["StartupBtnDelete"] = "🗑️",
+        ["StartupStatusEnabled"] = "Enabled",
+        ["StartupStatusDisabled"] = "Disabled",
+        ["StartupOrphanWarning"] = "⚠️ Binary not found (Orphaned)",
+        ["StartupConfirmDelete"] = "Are you sure you want to permanently delete this startup entry?",
+        ["StartupDeleteTitle"] = "Delete Startup Entry",
+
+        // Services
+        ["ServicosFilterHideMs"] = "🛡️ Hide Microsoft services (Third-party only)",
+        ["ServicosFilterAll"] = "All Modes",
+        ["ServicosFilterAuto"] = "Only Startup with OS (Automatic)",
+        ["ServicosFilterRunning"] = "Only Running (Active)",
+        ["ServicosSearchPlaceholder"] = "Search by service name or executable...",
+        ["ServicosBtnRefresh"] = "🔄 Refresh",
+        ["ServicosBtnOpenMsc"] = "⚙️ services.msc",
+        ["ServicosBtnStart"] = "▶️ Start",
+        ["ServicosBtnStop"] = "⏹️ Stop",
+        ["ServicosBtnDisable"] = "Disable",
+        ["ServicosBtnEnable"] = "Enable (Auto)",
+        ["ServicosBadgeRunning"] = "● Running",
+        ["ServicosBadgeStopped"] = "○ Stopped",
+        ["ServicosBadgeThirdParty"] = "Third-Party / Non-Windows",
+        ["ServicosBadgeMicrosoft"] = "Windows / Microsoft",
+        ["ServicosCountFormat"] = "Showing {0} of {1} services",
 
         // Terminal
         ["TerminalHeader"] = "📟 TERMINAL / REAL-TIME OUTPUT",
