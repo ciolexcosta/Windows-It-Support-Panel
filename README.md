@@ -19,7 +19,7 @@ This repository is an **educational and learning study project** (*Work-In-Progr
 - Dynamic runtime bilingual localization (Portuguese & English) with fully commented source code in both languages.
 
 ### 👏 Credits & Inspiration
-This project is inspired by the original **Painel de Suporte TI** CLI concept created by **Davi Moraes** ([@davimoraes-dev](https://github.com/davimoraes-dev)).  
+This project is inspired by the original **Painel de Suporte TI** CLI concept created by **Davi Moraes** ([@davimoraes-tech](https://github.com/davimoraes-tech) - [davimoraes-tech/painel-suporte-ti](https://github.com/davimoraes-tech/painel-suporte-ti)).  
 The administrative workflow ideas (active user temp cleanup, print spooler unclogging, network stack reinitialization and M365 diagnostics) were originally conceived by him. All foundational credit for the original routines belongs to the author.
 
 ---
@@ -84,7 +84,7 @@ Este repositório é um **projeto experimental de estudos e aprendizado** (*Work
 - Suporte bilíngue em tempo de execução (PT-BR / EN) com código-fonte amplamente comentado em ambos os idiomas.
 
 ### 👏 Créditos e Reconhecimento
-Este projeto foi inspirado no conceito original do **Painel de Suporte TI** desenvolvido por **Davi Moraes** ([@davimoraes-dev](https://github.com/davimoraes-dev)).  
+Este projeto foi inspirado no conceito original do **Painel de Suporte TI** desenvolvido por **Davi Moraes** ([@davimoraes-tech](https://github.com/davimoraes-tech) - [davimoraes-tech/painel-suporte-ti](https://github.com/davimoraes-tech/painel-suporte-ti)).  
 A concepção da lógica operacional de suporte (limpeza de temporários no perfil ativo do usuário, destravamento de spooler, reset de pilha IP/Winsock e diagnósticos de M365/Intune) foi originalmente idealizada por ele. Todos os créditos pela inspiração das rotinas pertencem ao autor.
 
 ---
