@@ -277,6 +277,11 @@ public partial class MainWindow : Window
             TxtTerminalStatus.Text = LocalizationService.Get("TerminalReady");
         }
 
+        if (_todosServicos.Count > 0)
+        {
+            AplicarFiltroServicos();
+        }
+
         AtualizarTitulosViewAtual();
     }
 
