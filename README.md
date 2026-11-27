@@ -1,8 +1,16 @@
 # Windows IT Support Panel (Painel de Suporte TI)
 
+[![Release](https://img.shields.io/github/v/release/ciolexcosta/Windows-It-Support-Panel?label=Release&color=success)](https://github.com/ciolexcosta/Windows-It-Support-Panel/releases/tag/v2.0)
 [![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/)
 [![Language](https://img.shields.io/badge/Language-100%25%20C%23%20%2F%20WPF-blue.svg)]()
 [![Status](https://img.shields.io/badge/Status-Learning%20Project%20%2F%20WIP-orange.svg)]()
+
+> ### 📦 Direct Download / Download Direto (v2.0)
+> [![Download Portable](https://img.shields.io/badge/Download-PainelTI--Portavel.exe-2ea44f?style=for-the-badge&logo=windows)](https://github.com/ciolexcosta/Windows-It-Support-Panel/releases/download/v2.0/PainelTI-Portavel.exe)  
+> **[⬇️ Clique aqui para baixar o executável portátil (PainelTI-Portavel.exe)](https://github.com/ciolexcosta/Windows-It-Support-Panel/releases/download/v2.0/PainelTI-Portavel.exe)**  
+> *100% Self-Contained single-file executable. Runs immediately on any Windows 10/11 PC without installing .NET or running setup.*  
+> *Versão de arquivo único portátil. Roda imediatamente em qualquer Windows 10/11 sem precisar instalar nada.*  
+> 🔗 [Ver Detalhes da Release v2.0 no GitHub](https://github.com/ciolexcosta/Windows-It-Support-Panel/releases/tag/v2.0)
 
 > **Navigation / Navegação:**  
 > 🇺🇸 [English Version](#-english-version) | 🇧🇷 [Versão em Português](#-versão-em-português)
@@ -88,6 +96,7 @@ Windows-It-Support-Panel/
 │       └── PainelSuporteTI.csproj    # Project & UAC administrator manifest
 │
 ├── RunPanel.bat                      # Direct one-click launcher
+├── build-distribuicao.ps1            # Distribution packaging automation script
 ├── Windows-It-Support-Panel.sln      # Visual Studio 2022 Solution
 ├── Windows-It-Support-Panel.slnx     # Modern XML Solution format
 ├── .gitattributes                    # GitHub language stats mapper
@@ -98,10 +107,14 @@ Windows-It-Support-Panel/
 
 ### 🚀 How to Run
 
-1. **Via Direct Launcher (Recommended):**  
-   Double-click `RunPanel.bat` in the root folder to start the application immediately.
-2. **Via Visual Studio:**  
+1. **Portable Standalone Executable (No setup required):**  
+   Download the latest pre-compiled binary: **[PainelTI-Portavel.exe](https://github.com/ciolexcosta/Windows-It-Support-Panel/releases/download/v2.0/PainelTI-Portavel.exe)**. Double-click to run directly from anywhere (including USB thumbdrives).
+2. **Via Direct Launcher (From Source):**  
+   Double-click `RunPanel.bat` in the root folder to compile and launch the application immediately.
+3. **Via Visual Studio:**  
    Open `Windows-It-Support-Panel.sln` in Visual Studio 2022 and press `F5`.
+4. **Generate Distribution Packages:**  
+   Run `.\build-distribuicao.ps1` in PowerShell to generate both Portable and Standard releases in `Distribuicao/`.
 
 ---
 
@@ -153,10 +166,14 @@ Enquanto o conceito original era um script de console linear em PowerShell, este
 
 ### ⚡ Como Executar
 
-1. **Pelo Inicializador Direto (Recomendado):**  
-   Dê um duplo clique em `RunPanel.bat` na raiz para iniciar a aplicação visual instantaneamente.
-2. **Pelo Visual Studio:**  
+1. **Executável Portátil (Recomendado para usuários e técnicos):**  
+   Baixe o executável pré-compilado: **[PainelTI-Portavel.exe](https://github.com/ciolexcosta/Windows-It-Support-Panel/releases/download/v2.0/PainelTI-Portavel.exe)**. Dê dois cliques para rodar direto de qualquer pasta ou pendrive, sem precisar instalar o .NET ou configurar nada.
+2. **Pelo Inicializador Direto (A partir do código-fonte):**  
+   Dê um duplo clique em `RunPanel.bat` na raiz para compilar e iniciar a aplicação visual instantaneamente.
+3. **Pelo Visual Studio:**  
    Abra `Windows-It-Support-Panel.sln` no Visual Studio 2022 e pressione `F5`.
+4. **Gerar Pacotes de Distribuição:**  
+   Execute `.\build-distribuicao.ps1` no PowerShell para recriar as versões Portátil e Padrão na pasta `Distribuicao/`.
 
 ---
 
