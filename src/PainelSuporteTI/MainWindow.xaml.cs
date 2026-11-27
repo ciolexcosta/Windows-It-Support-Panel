@@ -91,6 +91,7 @@ public partial class MainWindow : Window
         TxtSecGeral.Text = LocalizationService.Get("SecGeral");
         TxtSecRotinas.Text = LocalizationService.Get("SecRotinas");
         TxtSecAuditoria.Text = LocalizationService.Get("SecAuditoria");
+        TxtSecInfo.Text = LocalizationService.Get("SecInfo");
         BtnAtualizarGeral.Content = LocalizationService.Get("BtnRefresh");
         BtnIdioma.Content = LocalizationService.Get("BtnLang");
 
@@ -105,6 +106,7 @@ public partial class MainWindow : Window
         TxtNavStartup.Text = LocalizationService.Get("NavStartup");
         TxtNavServicos.Text = LocalizationService.Get("NavServicos");
         TxtNavLogs.Text = LocalizationService.Get("NavLogs");
+        TxtNavSobre.Text = LocalizationService.Get("NavSobre");
 
         // Dashboard
         LblCardDevice.Text = LocalizationService.Get("CardDevice");
@@ -210,6 +212,10 @@ public partial class MainWindow : Window
         TxtDiagResmonDesc.Text = LocalizationService.Get("DiagResmonDesc");
         BtnDiagResmon.Content = LocalizationService.Get("DiagResmonBtn");
 
+        TxtDiagDisksTitle.Text = LocalizationService.Get("DiagDisksTitle");
+        TxtDiagDisksDesc.Text = LocalizationService.Get("DiagDisksDesc");
+        BtnDiagDisks.Content = LocalizationService.Get("DiagDisksBtn");
+
         // Drivers & Updates
         TxtDrvErrorsTitle.Text = LocalizationService.Get("DrvErrorsTitle");
         TxtDrvErrorsDesc.Text = LocalizationService.Get("DrvErrorsDesc");
@@ -262,6 +268,7 @@ public partial class MainWindow : Window
         CmbItemRunningOnly.Content = LocalizationService.Get("ServicosFilterRunning");
         BtnServicosOpenMsc.Content = LocalizationService.Get("ServicosBtnOpenMsc");
         BtnServicosRefresh.Content = LocalizationService.Get("ServicosBtnRefresh");
+        TxtSearchServices.ToolTip = LocalizationService.Get("ServicosSearchPlaceholder");
 
         // Terminal
         LblTerminalHeader.Text = LocalizationService.Get("TerminalHeader");
@@ -284,10 +291,14 @@ public partial class MainWindow : Window
             var pcLabel = LocalizationService.Get("PcLabel");
             var userLabel = LocalizationService.Get("UserLabel");
             var uptimeLabel = LocalizationService.Get("UptimePrefix");
+            var installedLabel = LocalizationService.Get("InstalledPrefix");
 
             TxtHeaderPcInfo.Text = $"{pcLabel}: {_lastDashboardInfo.ComputerName}";
             TxtHeaderUser.Text = $"{userLabel}: {_lastDashboardInfo.LoggedUser}";
             DashTxtUptime.Text = $"{uptimeLabel}: {_lastDashboardInfo.UptimeSummary}";
+            DashTxtInstallDate.Text = $"{installedLabel}: {_lastDashboardInfo.WindowsInstallDateSummary}";
+            DashListDrives.ItemsSource = null;
+            DashListDrives.ItemsSource = _lastDashboardInfo.StorageDrives;
         }
 
         if (ListStartupItems != null && ListStartupItems.ItemsSource is System.Collections.IEnumerable startupList)
@@ -382,6 +393,8 @@ public partial class MainWindow : Window
             DashTxtModelo.Text = info.ManufacturerAndModel;
             DashTxtSerial.Text = $"Serial: {info.SerialNumber}";
             DashTxtWindows.Text = info.WindowsVersion;
+            var installedLabel = LocalizationService.Get("InstalledPrefix");
+            DashTxtInstallDate.Text = $"{installedLabel}: {info.WindowsInstallDateSummary}";
             DashTxtUptime.Text = $"{uptimeLabel}: {info.UptimeSummary}";
 
             DashTxtCpu.Text = info.CpuName;
@@ -389,8 +402,7 @@ public partial class MainWindow : Window
             DashTxtRam.Text = info.RamSummary;
             DashProgressRam.Value = info.RamUsedPercent;
 
-            DashTxtDiscoC.Text = info.DiskCSummary;
-            DashProgressDiscoC.Value = info.DiskCUsedPercent;
+            DashListDrives.ItemsSource = info.StorageDrives;
         }
         catch (Exception ex)
         {
@@ -481,6 +493,27 @@ public partial class MainWindow : Window
         }
 
         AtualizarTitulosViewAtual();
+    }
+
+    /// <summary>
+    /// [PT-BR] Abre a janela de dialogo moderna Sobre com informacoes de autor, versao e licenca.
+    /// [EN]    Opens modern About dialog window with author, version, and license details.
+    /// </summary>
+    private void BtnSobre_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var about = new AboutWindow
+            {
+                Owner = this
+            };
+            about.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            AdicionarLinhaTerminal($"[!] Erro ao abrir Sobre: {ex.Message}", true);
+            MessageBox.Show($"Erro ao abrir Sobre: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     /// <summary>
@@ -765,8 +798,26 @@ public partial class MainWindow : Window
 
     private async void BtnFichaCompleta_Click(object sender, RoutedEventArgs e)
     {
-        var nomeAcao = LocalizationService.IsEnglish ? "Complete Hardware Specs Sheet" : "Ficha Técnica Completa de Hardware";
-        await ExecutarScriptAsync(nomeAcao, SupportActions.ScriptFichaCompleta);
+        var isEn = LocalizationService.IsEnglish;
+        var nomeAcao = isEn ? "Complete Hardware Specs Sheet" : "Ficha Técnica Completa de Hardware";
+        var prefixo = isEn ? "Specs" : "Ficha";
+        var defaultFileName = $"{prefixo}_{Environment.MachineName}_{DateTime.Now:yyyy-MM-dd}.txt";
+
+        var sfd = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = LocalizationService.Get("SaveDialogTitleFicha"),
+            Filter = LocalizationService.Get("SaveDialogFilterTxt"),
+            FileName = defaultFileName,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+        };
+
+        if (sfd.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var caminhoDestino = sfd.FileName;
+        await ExecutarScriptAsync(nomeAcao, SupportActions.ObterScriptFichaCompleta(caminhoDestino, isEn));
     }
 
     private async void BtnTopProcessos_Click(object sender, RoutedEventArgs e)
@@ -782,6 +833,16 @@ public partial class MainWindow : Window
             ? "[OK] Resource Monitor (resmon.exe) opened."
             : "[OK] Monitor de Recursos (resmon.exe) aberto.";
         AdicionarLinhaTerminal(msg, false);
+    }
+
+    /// <summary>
+    /// [PT-BR] Executa a rotina de diagnostico completo de todos os discos fisicos do computador.
+    /// [EN]    Executes the comprehensive diagnostics routine for all physical disks installed in the computer.
+    /// </summary>
+    private async void BtnListarDiscosFisicos_Click(object sender, RoutedEventArgs e)
+    {
+        var title = LocalizationService.IsEnglish ? "Physical Disks Diagnostics" : "Diagnóstico de Discos Físicos";
+        await ExecutarScriptAsync(title, SupportActions.ScriptListarDiscosFisicos);
     }
 
     // =========================================================================
@@ -1075,6 +1136,7 @@ public partial class MainWindow : Window
             filtrados.Add(svc);
         }
 
+        ListServicesItems.ItemsSource = null;
         ListServicesItems.ItemsSource = filtrados;
         TxtServicesCount.Text = string.Format(LocalizationService.Get("ServicosCountFormat"), filtrados.Count, _todosServicos.Count);
     }

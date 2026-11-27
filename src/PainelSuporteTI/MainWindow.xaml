@@ -14,7 +14,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="250" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -117,6 +117,14 @@
                                 <TextBlock x:Name="TxtNavLogs" Text="Registros de Log" />
                             </StackPanel>
                         </RadioButton>
+
+                        <TextBlock x:Name="TxtSecInfo" Text="INFORMAÇÕES" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="6,14,0,4" />
+                        <Button x:Name="BtnSobre" Style="{StaticResource SidebarActionButton}" Click="BtnSobre_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="ℹ️" Margin="0,0,10,0" />
+                                <TextBlock x:Name="TxtNavSobre" Text="Sobre" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -188,6 +196,7 @@
                                     <TextBlock x:Name="DashTxtModelo" Text="Identificando..." FontSize="14" FontWeight="SemiBold" Margin="0,6,0,2" TextTrimming="CharacterEllipsis" />
                                     <TextBlock x:Name="DashTxtSerial" Text="Serial: -" FontSize="11" Foreground="{StaticResource TextMuted}" />
                                     <TextBlock x:Name="DashTxtWindows" Text="Windows: -" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="DashTxtInstallDate" Text="Instalação: -" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                     <TextBlock x:Name="DashTxtUptime" Text="Ligado: -" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </Border>
@@ -210,12 +219,27 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Card 4: Disco C: -->
+                            <!-- Card 4: Armazenamento / Storage -->
                             <Border Grid.Column="3" Style="{StaticResource ActionCard}" Margin="8,0,0,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="LblCardDiskC" Text="💾 DISCO C:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
-                                    <TextBlock x:Name="DashTxtDiscoC" Text="Calculando..." FontSize="14" FontWeight="SemiBold" Margin="0,6,0,6" />
-                                    <ProgressBar x:Name="DashProgressDiscoC" Height="6" Minimum="0" Maximum="100" Value="0" Background="#30363D" Foreground="{StaticResource Success}" BorderThickness="0" />
+                                    <TextBlock x:Name="LblCardDiskC" Text="💾 ARMAZENAMENTO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4" />
+                                    <ItemsControl x:Name="DashListDrives">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,2,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding DisplaySummary}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding UsedPercent, StringFormat='{}{0:F0}%'}" FontSize="10" Foreground="{StaticResource TextMuted}" Margin="4,0,0,0" />
+                                                    </Grid>
+                                                    <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding UsedPercent}" Background="#30363D" Foreground="{StaticResource Success}" BorderThickness="0" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -538,6 +562,20 @@
                                     <TextBlock x:Name="TxtDiagResmonDesc" Text="Abre a ferramenta gráfica detalhada de CPU, Disco, Rede e Memória do Windows." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
                                 </StackPanel>
                                 <Button x:Name="BtnDiagResmon" Grid.Column="1" Content="Abrir Resmon" Style="{StaticResource SecondaryButton}" Click="BtnResmon_Click" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource ActionCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtDiagDisksTitle" Text="Diagnóstico de Discos Físicos (NVMe M.2, SSD &amp; HDD)" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtDiagDisksDesc" Text="Lista todos os discos físicos, barramento (NVMe/SATA/USB), tipo de mídia, saúde e partições vinculadas." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button x:Name="BtnDiagDisks" Grid.Column="1" Content="Verificar Discos" Style="{StaticResource SecondaryButton}" Click="BtnListarDiscosFisicos_Click" />
                             </Grid>
                         </Border>
                     </StackPanel>

@@ -67,7 +67,14 @@ public class StartupItem
     /// [PT-BR] Descricao amigavel do local para exibicao na tabela da interface.
     /// [EN]    User-friendly location string to display on the UI table.
     /// </summary>
-    public string LocationDisplayName { get; set; } = string.Empty;
+    public string LocationDisplayName => LocationType switch
+    {
+        StartupLocationType.CurrentUserRegistry => LocalizationService.IsEnglish ? "User Registry (HKCU)" : "Registro do Usuário (HKCU)",
+        StartupLocationType.LocalMachineRegistry => LocalizationService.IsEnglish ? "System Registry (HKLM)" : "Registro da Máquina (HKLM)",
+        StartupLocationType.UserStartupFolder => LocalizationService.IsEnglish ? "User Startup Folder" : "Pasta Inicializar (Usuário)",
+        StartupLocationType.CommonStartupFolder => LocalizationService.IsEnglish ? "Common Startup Folder" : "Pasta Inicializar (Global)",
+        _ => "Startup"
+    };
 
     /// <summary>
     /// [PT-BR] Indica se o programa esta atualmente ativo para iniciar com o Windows.

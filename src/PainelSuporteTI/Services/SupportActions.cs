@@ -217,6 +217,67 @@ Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter, FileSystemLab
 ";
 
     /// <summary>
+    /// [PT-BR] Lista todos os discos fisicos instalados no computador (NVMe M.2, SSD SATA, HDD) com detalhes de tecnologia, saude e particoes.
+    /// [EN]    Lists all installed physical disks (NVMe M.2, SATA SSD, HDD) with bus technology, health status, and mapped volumes.
+    /// </summary>
+    public static string ScriptListarDiscosFisicos => @"
+Write-Host '=====================================================' -ForegroundColor Cyan
+Write-Host '  DIAGNOSTICO DE DISCOS FISICOS (NVMe M.2, SSD & HDD)' -ForegroundColor Cyan
+Write-Host '=====================================================' -ForegroundColor Cyan
+Write-Host ''
+
+try {
+    $disks = Get-PhysicalDisk | Sort-Object DeviceId
+    Write-Host ('Discos Fisicos Detectados / Physical Disks Detected: ' + $disks.Count) -ForegroundColor Green
+    Write-Host ''
+
+    foreach ($disk in $disks) {
+        $icon = switch ($disk.BusType) {
+            'NVMe' { '⚡ [NVMe M.2 PCIe]' }
+            'SATA' { if ($disk.MediaType -eq 'SSD') { '💽 [SSD SATA]' } else { '💾 [HDD SATA]' } }
+            'USB'  { '🔌 [USB Externo]' }
+            default { '💽 [' + $disk.BusType + ']' }
+        }
+
+        $sizeGb = [math]::Round($disk.Size / 1GB, 1)
+        $sizeTb = [math]::Round($disk.Size / 1TB, 2)
+        $sizeStr = if ($sizeGb -ge 1000) { ""$sizeTb TB ($sizeGb GB)"" } else { ""$sizeGb GB"" }
+
+        Write-Host '-----------------------------------------------------' -ForegroundColor DarkGray
+        Write-Host ""Disco $icon - ID: $($disk.DeviceId)"" -ForegroundColor Yellow
+        Write-Host ""  Modelo / Model        : $($disk.FriendlyName)"" -ForegroundColor White
+        Write-Host ""  Tipo de Midia / Media : $($disk.MediaType)"" -ForegroundColor White
+        Write-Host ""  Barramento / Bus      : $($disk.BusType)"" -ForegroundColor White
+        Write-Host ""  Capacidade / Size     : $sizeStr"" -ForegroundColor White
+        Write-Host ""  Saude / Health Status : $($disk.HealthStatus) (Status: $($disk.OperationalStatus))"" -ForegroundColor Green
+        if ($disk.SerialNumber) {
+            Write-Host ""  Serial Number         : $($disk.SerialNumber.Trim())"" -ForegroundColor Gray
+        }
+
+        try {
+            $parts = Get-Disk -Number $disk.DeviceId | Get-Partition | Get-Volume | Where-Object { $_.DriveLetter }
+            if ($parts) {
+                $letters = ($parts | ForEach-Object { ""$($_.DriveLetter): [$($_.FileSystemLabel)]"" }) -join ', '
+                Write-Host ""  Particoes / Volumes   : $letters"" -ForegroundColor Cyan
+            }
+        } catch { }
+    }
+} catch {
+    Write-Host 'Consultando Win32_DiskDrive...' -ForegroundColor Yellow
+    Get-CimInstance Win32_DiskDrive | ForEach-Object {
+        $gb = [math]::Round($_.Size / 1GB, 1)
+        Write-Host ""Disco: $($_.Model) - $gb GB ($($_.InterfaceType))"" -ForegroundColor White
+    }
+}
+
+Write-Host ''
+Write-Host '=====================================================' -ForegroundColor Cyan
+Write-Host '  VOLUMES LOGICOS E ESPACO LIVRE (DRIVE LETTERS)' -ForegroundColor Cyan
+Write-Host '=====================================================' -ForegroundColor Cyan
+Get-PSDrive -PSProvider FileSystem | Select-Object Name, @{N='Livre (GB)';E={[math]::Round($_.Free/1GB, 1)}}, @{N='Usado (GB)';E={[math]::Round($_.Used/1GB, 1)}}, @{N='Total (GB)';E={[math]::Round(($_.Used+$_.Free)/1GB, 1)}} | Format-Table -AutoSize
+";
+
+    /// <summary>
     /// [PT-BR] Redefinicao completa da pilha TCP/IP, catalogo Winsock e liberacao/renovacao de IP.
     /// [EN]    Full network stack reset (TCP/IP, Winsock catalog, IP release/renew and DNS flush).
     /// </summary>
@@ -315,78 +376,200 @@ Get-Printer | Select-Object Name, PrinterStatus, PortName, Default | Format-Tabl
     /// [PT-BR] Coleta completa de especificacoes de hardware (placa-mae, memoria por pente, GPU, monitores e bateria).
     /// [EN]    Complete hardware inventory (motherboard, per-slot RAM sticks, GPU, WMI monitors and battery health).
     /// </summary>
-    public static string ScriptFichaCompleta => HelperFunctions + @"
-Write-Host 'Coletando especificacoes completas de hardware / Generating full hardware inventory...'
+    public static string ScriptFichaCompleta => ObterScriptFichaCompleta();
+
+    /// <summary>
+    /// [PT-BR] Retorna o script de ficha tecnica com caminho de salvamento customizado e idioma (PT/EN).
+    /// [EN]    Returns the spec sheet script with custom output file path and language localization (PT/EN).
+    /// </summary>
+    public static string ObterScriptFichaCompleta(string? caminhoDestino = null, bool isEnglish = false)
+    {
+        string linhaDestino;
+        if (!string.IsNullOrWhiteSpace(caminhoDestino))
+        {
+            var escaped = caminhoDestino.Replace("'", "''");
+            linhaDestino = $"$arquivo = '{escaped}'";
+        }
+        else
+        {
+            var prefixo = isEnglish ? "Specs" : "Ficha";
+            linhaDestino = $"$arquivo = Join-Path $env:ProgramData 'PainelTI' (\"{prefixo}_{{0}}_{{1:yyyy-MM-dd}}.txt\" -f $env:COMPUTERNAME, (Get-Date))";
+        }
+
+        var secComp = isEnglish ? "COMPUTER" : "COMPUTADOR";
+        var lblNome = isEnglish ? "Name" : "Nome";
+        var lblUser = isEnglish ? "Logged user" : "Usuario logado";
+        var lblTipo = isEnglish ? "Chassis type" : "Tipo";
+        var lblNotebook = isEnglish ? "Notebook / Laptop" : "Notebook";
+        var lblDesktop = "Desktop";
+        var lblModelo = isEnglish ? "Manufacturer / Model" : "Fabricante/Modelo";
+        var lblSerial = isEnglish ? "Serial number" : "Numero de serie";
+        var lblPlaca = isEnglish ? "Motherboard" : "Placa-mae";
+        var lblDataInst = isEnglish ? "Installation date" : "Data de instalacao";
+        var lblUptime = isEnglish ? "Uptime since" : "Ligado desde";
+
+        var secCpu = isEnglish ? "PROCESSOR" : "PROCESSADOR";
+        var lblCpuModelo = isEnglish ? "Model" : "Modelo";
+        var lblCpuCores = isEnglish ? "Cores / threads" : "Nucleos / threads";
+        var txtCores = isEnglish ? "cores" : "nucleos";
+        var lblClockMax = isEnglish ? "Max clock" : "Clock max";
+        var lblUsoAgora = isEnglish ? "Current load" : "Uso agora";
+
+        var secRam = isEnglish ? "RAM MEMORY" : "MEMORIA RAM";
+        var lblRamEmUso = isEnglish ? "Currently in use" : "Em uso agora";
+        var txtDe = isEnglish ? "of" : "de";
+        var lblSlots = isEnglish ? "Occupied slots" : "Slots ocupados";
+        var txtPente = isEnglish ? "Stick" : "Pente";
+
+        var secDiscos = isEnglish ? "PHYSICAL DISKS (NVMe M.2, SSD & HDD)" : "DISCOS FISICOS (NVMe M.2, SSD & HDD)";
+        var lblDiscosDetectados = isEnglish ? "Detected disks" : "Discos detectados";
+        var txtDiscosFisicos = isEnglish ? "physical drive(s)" : "disco(s) fisico(s)";
+        var txtDisco = isEnglish ? "Disk" : "Disco";
+        var txtSaude = isEnglish ? "Health" : "Saude";
+        var txtUsb = isEnglish ? "[External USB]" : "[USB Externo]";
+        var lblParticoes = isEnglish ? "  Partitions/Volumes" : "  Particoes/Volumes";
+
+        var secVolumes = isEnglish ? "LOGICAL VOLUMES & FREE STORAGE (DRIVE LETTERS)" : "VOLUMES LOGICOS E ESPACO LIVRE (DRIVE LETTERS)";
+        var txtUnidade = isEnglish ? "Drive" : "Unidade";
+        var txtLivresDe = isEnglish ? "free of" : "livres de";
+        var txtEmUso = isEnglish ? "in use" : "em uso";
+        var txtSistema = isEnglish ? "File system" : "Sistema";
+
+        var secGpu = isEnglish ? "GRAPHICS CARD (GPU)" : "PLACA DE VIDEO";
+        var lblGpuModelo = isEnglish ? "Model" : "Modelo";
+        var lblGpuRes = isEnglish ? "Resolution" : "Resolucao";
+
+        var txtMsgSalvo = isEnglish ? "[OK] Spec sheet saved: $arquivo" : "[OK] Ficha salva em: $arquivo";
+        var txtGenerating = isEnglish
+            ? "Generating full hardware technical specifications sheet..."
+            : "Coletando especificacoes completas de hardware / Generating full hardware inventory...";
+
+        return HelperFunctions + $@"
+Write-Host '{txtGenerating}'
 $linhas = New-Object System.Collections.Generic.List[string]
-function Sec([string]$t) { $linhas.Add(''); $linhas.Add(""--- $t ---"") }
-function Item([string]$rotulo, $valor) { $linhas.Add(('  {0,-22} {1}' -f $rotulo, $valor)) }
+function Sec([string]$t) {{ $linhas.Add(''); $linhas.Add(""--- $t ---"") }}
+function Item([string]$rotulo, $valor) {{ $linhas.Add(('  {{0,-26}} {{1}}' -f $rotulo, $valor)) }}
 
 $so = Get-CimInstance Win32_OperatingSystem
 $pc = Get-CimInstance Win32_ComputerSystem
 $bios = Get-CimInstance Win32_BIOS
 $placa = Get-CimInstance Win32_BaseBoard
 $chassi = (Get-CimInstance Win32_SystemEnclosure).ChassisTypes
-$notebook = [bool]($chassi | Where-Object { $_ -in 8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32 })
+$notebook = [bool]($chassi | Where-Object {{ $_ -in 8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32 }})
 $usuario = Obter-UsuarioLogado
 $versao = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue).DisplayVersion
 
-Sec 'COMPUTADOR'
-Item 'Nome' $env:COMPUTERNAME
-Item 'Usuario logado' $(if ($usuario) { $usuario.Nome } else { '-' })
-Item 'Tipo' $(if ($notebook) { 'Notebook' } else { 'Desktop' })
-Item 'Fabricante/Modelo' ""$($pc.Manufacturer) $($pc.Model)""
-Item 'Numero de serie' $bios.SerialNumber
-Item 'Placa-mae' ""$($placa.Manufacturer) $($placa.Product)""
-Item 'BIOS' ""$($bios.SMBIOSBIOSVersion) ($('{0:dd/MM/yyyy}' -f $bios.ReleaseDate))""
+Sec '{secComp}'
+Item '{lblNome}' $env:COMPUTERNAME
+Item '{lblUser}' $(if ($usuario) {{ $usuario.Nome }} else {{ '-' }})
+Item '{lblTipo}' $(if ($notebook) {{ '{lblNotebook}' }} else {{ '{lblDesktop}' }})
+Item '{lblModelo}' ""$($pc.Manufacturer) $($pc.Model)""
+Item '{lblSerial}' $bios.SerialNumber
+Item '{lblPlaca}' ""$($placa.Manufacturer) $($placa.Product)""
+Item 'BIOS' ""$($bios.SMBIOSBIOSVersion) ($('{{0:dd/MM/yyyy}}' -f $bios.ReleaseDate))""
 Item 'Windows' ""$($so.Caption) $versao (build $($so.BuildNumber))""
-Item 'Ligado desde' ('{0:dd/MM/yyyy HH:mm}' -f $so.LastBootUpTime)
+$dataInstalacao = if ($so.InstallDate) {{ ('{{0:dd/MM/yyyy HH:mm}}' -f $so.InstallDate) }} else {{ try {{ $sec = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue).InstallDate; if ($sec) {{ ('{{0:dd/MM/yyyy HH:mm}}' -f ([datetime]'1970-01-01 00:00:00').AddSeconds($sec).ToLocalTime()) }} else {{ '-' }} }} catch {{ '-' }} }}
+Item '{lblDataInst}' $dataInstalacao
+Item '{lblUptime}' ('{{0:dd/MM/yyyy HH:mm}}' -f $so.LastBootUpTime)
 
-Sec 'PROCESSADOR'
-foreach ($cpu in Get-CimInstance Win32_Processor) {
-    Item 'Modelo' $cpu.Name.Trim()
-    Item 'Nucleos / threads' ""$($cpu.NumberOfCores) nucleos / $($cpu.NumberOfLogicalProcessors) threads""
-    Item 'Clock max' ('{0:N2} GHz' -f ($cpu.MaxClockSpeed / 1000))
-    Item 'Uso agora' ""$($cpu.LoadPercentage)%""
-}
+Sec '{secCpu}'
+foreach ($cpu in Get-CimInstance Win32_Processor) {{
+    Item '{lblCpuModelo}' $cpu.Name.Trim()
+    Item '{lblCpuCores}' ""$($cpu.NumberOfCores) {txtCores} / $($cpu.NumberOfLogicalProcessors) threads""
+    Item '{lblClockMax}' ('{{0:N2}} GHz' -f ($cpu.MaxClockSpeed / 1000))
+    Item '{lblUsoAgora}' ""$($cpu.LoadPercentage)%""
+}}
 
-Sec 'MEMORIA RAM'
+Sec '{secRam}'
 $pentes = @(Get-CimInstance Win32_PhysicalMemory)
 $slots = (Get-CimInstance Win32_PhysicalMemoryArray | Measure-Object MemoryDevices -Sum).Sum
-$tipos = @{ 20 = 'DDR'; 21 = 'DDR2'; 24 = 'DDR3'; 26 = 'DDR4'; 30 = 'LPDDR4'; 34 = 'DDR5'; 35 = 'LPDDR5' }
+$tipos = @{{ 20 = 'DDR'; 21 = 'DDR2'; 24 = 'DDR3'; 26 = 'DDR4'; 30 = 'LPDDR4'; 34 = 'DDR5'; 35 = 'LPDDR5' }}
 $livre = $so.FreePhysicalMemory * 1KB
 Item 'Total' (GB $pc.TotalPhysicalMemory)
-Item 'Em uso agora' ('{0} de {1} ({2:N0}%)' -f (GB ($pc.TotalPhysicalMemory - $livre)), (GB $pc.TotalPhysicalMemory), (100 * ($pc.TotalPhysicalMemory - $livre) / $pc.TotalPhysicalMemory))
-Item 'Slots ocupados' $(if ($slots) { ""$($pentes.Count) de $slots"" } else { ""$($pentes.Count)"" })
+Item '{lblRamEmUso}' ('{{0}} {txtDe} {{1}} ({{2:N0}}%)' -f (GB ($pc.TotalPhysicalMemory - $livre)), (GB $pc.TotalPhysicalMemory), (100 * ($pc.TotalPhysicalMemory - $livre) / $pc.TotalPhysicalMemory))
+Item '{lblSlots}' $(if ($slots) {{ ""$($pentes.Count) {txtDe} $slots"" }} else {{ ""$($pentes.Count)"" }})
 $i = 0
-foreach ($p in $pentes) {
+foreach ($p in $pentes) {{
     $i++
-    $tipo = if ($tipos.ContainsKey([int]$p.SMBIOSMemoryType)) { $tipos[[int]$p.SMBIOSMemoryType] } else { 'Outro' }
-    $velocidade = if ($p.ConfiguredClockSpeed) { $p.ConfiguredClockSpeed } else { $p.Speed }
-    Item ""Pente $i"" ('{0} {1} {2} MHz - {3} {4} ({5})' -f (GB $p.Capacity), $tipo, $velocidade, $p.Manufacturer, ""$($p.PartNumber)"".Trim(), $p.DeviceLocator)
-}
+    $tipo = if ($tipos.ContainsKey([int]$p.SMBIOSMemoryType)) {{ $tipos[[int]$p.SMBIOSMemoryType] }} else {{ 'Outro' }}
+    $velocidade = if ($p.ConfiguredClockSpeed) {{ $p.ConfiguredClockSpeed }} else {{ $p.Speed }}
+    Item ""{txtPente} $i"" ('{{0}} {{1}} {{2}} MHz - {{3}} {{4}} ({{5}})' -f (GB $p.Capacity), $tipo, $velocidade, $p.Manufacturer, ""$($p.PartNumber)"".Trim(), $p.DeviceLocator)
+}}
 
-Sec 'DISCOS'
-foreach ($d in Get-PhysicalDisk -ErrorAction SilentlyContinue) {
-    Item 'Disco' ('{0} | {1} {2} | {3} | saude: {4}' -f $d.FriendlyName, $d.MediaType, $d.BusType, (GB $d.Size), $d.HealthStatus)
-}
-foreach ($v in Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Fixed' -and $_.Size -gt 0 }) {
-    $pct = 100 * [double]($v.Size - $v.SizeRemaining) / [double]$v.Size
-    Item ""Unidade $($v.DriveLetter):"" ('{0} livres de {1} ({2:N0}% usado)' -f (GB $v.SizeRemaining), (GB $v.Size), $pct)
-}
+Sec '{secDiscos}'
+$pDisks = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Sort-Object DeviceId)
+if ($pDisks.Count -gt 0) {{
+    Item '{lblDiscosDetectados}' ""$($pDisks.Count) {txtDiscosFisicos}""
+    foreach ($d in $pDisks) {{
+        $icon = switch ($d.BusType) {{
+            'NVMe' {{ '[NVMe M.2 PCIe]' }}
+            'SATA' {{ if ($d.MediaType -eq 'SSD') {{ '[SSD SATA]' }} else {{ '[HDD SATA]' }} }}
+            'USB'  {{ '{txtUsb}' }}
+            default {{ ""[$($d.BusType)]"" }}
+        }}
+        $sizeGb = [math]::Round($d.Size / 1GB, 1)
+        $sizeTb = [math]::Round($d.Size / 1TB, 2)
+        $sizeStr = if ($sizeGb -ge 1000) {{ ""$sizeTb TB ($sizeGb GB)"" }} else {{ ""$sizeGb GB"" }}
+        $rotulo = ""{txtDisco} $($d.DeviceId) $icon""
+        $serialStr = if ($d.SerialNumber) {{ "" | Serial: $($d.SerialNumber.Trim())"" }} else {{ '' }}
+        $valorDisco = ""$($d.FriendlyName) | $sizeStr | {txtSaude}: $($d.HealthStatus)$serialStr""
+        Item $rotulo $valorDisco
 
-Sec 'PLACA DE VIDEO'
-foreach ($g in Get-CimInstance Win32_VideoController) {
-    Item 'Modelo' $g.Name
-    Item 'Driver' ""$($g.DriverVersion) ($('{0:dd/MM/yyyy}' -f $g.DriverDate))""
-    if ($g.CurrentHorizontalResolution) { Item 'Resolucao' ""$($g.CurrentHorizontalResolution) x $($g.CurrentVerticalResolution)"" }
-}
+        try {{
+            $parts = Get-Disk -Number $d.DeviceId -ErrorAction SilentlyContinue | Get-Partition -ErrorAction SilentlyContinue | Get-Volume -ErrorAction SilentlyContinue | Where-Object {{ $_.DriveLetter }}
+            if ($parts) {{
+                $vols = ($parts | ForEach-Object {{ ""$($_.DriveLetter): [$($_.FileSystemLabel)]"" }}) -join ', '
+                Item '{lblParticoes}' $vols
+            }}
+        }} catch {{ }}
+    }}
+}} else {{
+    foreach ($dd in Get-CimInstance Win32_DiskDrive -ErrorAction SilentlyContinue) {{
+        $gb = [math]::Round($dd.Size / 1GB, 1)
+        Item ""{txtDisco} $($dd.Index)"" ""$($dd.Model) - $gb GB ($($dd.InterfaceType))""
+    }}
+}}
 
-$arquivo = Join-Path $env:ProgramData 'PainelTI' (""Ficha_{0}_{1:yyyy-MM-dd}.txt"" -f $env:COMPUTERNAME, (Get-Date))
+Sec '{secVolumes}'
+foreach ($v in Get-Volume -ErrorAction SilentlyContinue | Where-Object {{ $_.DriveLetter -and $_.DriveType -eq 'Fixed' -and $_.Size -gt 0 }} | Sort-Object DriveLetter) {{
+    $livreGb = [math]::Round($v.SizeRemaining / 1GB, 1)
+    $totalGb = [math]::Round($v.Size / 1GB, 1)
+    $pct = [math]::Round((100 * ($v.Size - $v.SizeRemaining) / $v.Size), 0)
+    $label = if ($v.FileSystemLabel) {{ "" [$($v.FileSystemLabel)]"" }} else {{ '' }}
+    $rotuloVol = ""{txtUnidade} $($v.DriveLetter):$label""
+    $descVol = ""$livreGb GB {txtLivresDe} $totalGb GB ($pct% {txtEmUso}) - {txtSistema}: $($v.FileSystem)""
+    Item $rotuloVol $descVol
+}}
+
+Sec '{secGpu}'
+foreach ($g in Get-CimInstance Win32_VideoController) {{
+    $vramBytes = 0
+    $regGpu = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{{4d36e968-e325-11ce-bfc1-08002be10318}}\000*' -ErrorAction SilentlyContinue |
+        Where-Object {{ $_.DriverDesc -eq $g.Name -and $_.'HardwareInformation.qwMemorySize' }} | Select-Object -First 1
+
+    if ($regGpu) {{
+        $vramBytes = $regGpu.'HardwareInformation.qwMemorySize'
+    }} elseif ($g.AdapterRAM -and $g.AdapterRAM -gt 0) {{
+        $vramBytes = $g.AdapterRAM
+    }}
+
+    $vramGb = if ($vramBytes -ge 1GB) {{ [math]::Round($vramBytes / 1GB) }} else {{ 0 }}
+    $modeloGpu = if ($vramGb -gt 0) {{ ""$($g.Name) - ${{vramGb}}GB"" }} else {{ $g.Name }}
+
+    Item '{lblGpuModelo}' $modeloGpu
+    Item 'Driver' ""$($g.DriverVersion) ($('{{0:dd/MM/yyyy}}' -f $g.DriverDate))""
+    if ($g.CurrentHorizontalResolution) {{ Item '{lblGpuRes}' ""$($g.CurrentHorizontalResolution) x $($g.CurrentVerticalResolution)"" }}
+}}
+
+{linhaDestino}
+$dir = Split-Path -Parent $arquivo
+if (-not (Test-Path $dir)) {{ New-Item -ItemType Directory -Path $dir -Force | Out-Null }}
 $linhas | Out-File -FilePath $arquivo -Encoding UTF8
-$linhas | ForEach-Object { Write-Host $_ }
+$linhas | ForEach-Object {{ Write-Host $_ }}
 Write-Host ''
-Write-Host ""[OK] Ficha salva em / Spec sheet saved: $arquivo""
+Write-Host ""{txtMsgSalvo}""
 ";
+    }
 
     /// <summary>
     /// [PT-BR] Top 10 processos ativos que mais consomem memoria RAM no momento.

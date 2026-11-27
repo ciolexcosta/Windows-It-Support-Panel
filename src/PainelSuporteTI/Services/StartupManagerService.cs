@@ -99,7 +99,6 @@ public static class StartupManagerService
                     Command = comando,
                     ExecutablePath = caminhoExe,
                     LocationType = tipo,
-                    LocationDisplayName = localDescricao,
                     IsEnabled = habilitado,
                     FileExists = arquivoExiste,
                     RegistryKeyOrFilePath = subKeyPath
@@ -149,7 +148,6 @@ public static class StartupManagerService
                     Command = arquivo,
                     ExecutablePath = arquivo,
                     LocationType = tipo,
-                    LocationDisplayName = localDescricao,
                     IsEnabled = habilitado,
                     FileExists = true,
                     RegistryKeyOrFilePath = arquivo

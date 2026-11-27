@@ -73,8 +73,8 @@ public class WindowsServiceItem
     /// [EN]    Friendly category string for UI badges ("Windows / Microsoft" vs "Third-Party / Non-Windows").
     /// </summary>
     public string CategoryDisplayName => IsMicrosoftService
-        ? (LocalizationService.IsEnglish ? "Windows / Microsoft" : "Windows / Microsoft")
-        : (LocalizationService.IsEnglish ? "Third-Party / Non-Windows" : "Terceiros / Não-Windows");
+        ? LocalizationService.Get("ServicosBadgeMicrosoft")
+        : LocalizationService.Get("ServicosBadgeThirdParty");
 
     /// <summary>
     /// [PT-BR] Descricao amigavel do modo de inicializacao para a interface.
@@ -82,9 +82,9 @@ public class WindowsServiceItem
     /// </summary>
     public string StartModeDisplayName => StartMode switch
     {
-        "Auto" => LocalizationService.IsEnglish ? "Automatic (With OS)" : "Automático (Com o SO)",
-        "Manual" => LocalizationService.IsEnglish ? "Manual" : "Manual",
-        "Disabled" => LocalizationService.IsEnglish ? "Disabled" : "Desativado",
+        "Auto" => LocalizationService.Get("ServicosModeAuto"),
+        "Manual" => LocalizationService.Get("ServicosModeManual"),
+        "Disabled" => LocalizationService.Get("ServicosModeDisabled"),
         _ => StartMode
     };
 
@@ -93,22 +93,22 @@ public class WindowsServiceItem
     /// [EN]    Friendly execution state description ("● Running" vs "○ Stopped").
     /// </summary>
     public string StatusDisplayName => IsRunning
-        ? (LocalizationService.IsEnglish ? "● Running" : "● Em Execução")
-        : (LocalizationService.IsEnglish ? "○ Stopped" : "○ Parado");
+        ? LocalizationService.Get("ServicosBadgeRunning")
+        : LocalizationService.Get("ServicosBadgeStopped");
 
     /// <summary>
     /// [PT-BR] Texto amigavel do botao de iniciar ou interromper servico.
     /// [EN]    User-friendly button text to start or stop service.
     /// </summary>
     public string BtnStateText => IsRunning
-        ? (LocalizationService.IsEnglish ? "⏹️ Stop" : "⏹️ Parar")
-        : (LocalizationService.IsEnglish ? "▶️ Start" : "▶️ Iniciar");
+        ? LocalizationService.Get("ServicosBtnStop")
+        : LocalizationService.Get("ServicosBtnStart");
 
     /// <summary>
     /// [PT-BR] Texto amigavel do botao de desativar ou ativar inicializacao automatica.
     /// [EN]    User-friendly button text to disable or enable automatic startup.
     /// </summary>
     public string BtnStartupText => IsAutomatic
-        ? (LocalizationService.IsEnglish ? "Disable" : "Desativar")
-        : (LocalizationService.IsEnglish ? "Enable (Auto)" : "Ativar (Auto)");
+        ? LocalizationService.Get("ServicosBtnDisable")
+        : LocalizationService.Get("ServicosBtnEnable");
 }

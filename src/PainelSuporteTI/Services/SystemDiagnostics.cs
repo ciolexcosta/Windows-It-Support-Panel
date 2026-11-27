@@ -28,15 +28,26 @@ public static class SystemDiagnostics
 
             try
             {
-                // [PT-BR] 1. Consulta dados do Sistema Operacional (Versao, Uptime e Memoria RAM)
-                // [EN]    1. Query Operating System metrics (Version, Uptime and RAM memory)
+                // [PT-BR] 1. Consulta dados do Sistema Operacional (Versao, Uptime, Instalacao e Memoria RAM)
+                // [EN]    1. Query Operating System metrics (Version, Uptime, Install Date and RAM memory)
                 using var searcherOs = new ManagementObjectSearcher(
-                    "SELECT Caption, Version, LastBootUpTime, FreePhysicalMemory, TotalVisibleMemorySize FROM Win32_OperatingSystem");
+                    "SELECT Caption, Version, LastBootUpTime, FreePhysicalMemory, TotalVisibleMemorySize, InstallDate FROM Win32_OperatingSystem");
                 
                 foreach (ManagementObject os in searcherOs.Get())
                 {
                     info.WindowsVersion = $"{os["Caption"]} ({os["Version"]})";
                     
+                    if (os["InstallDate"] != null)
+                    {
+                        try
+                        {
+                            var installDt = ManagementDateTimeConverter.ToDateTime(os["InstallDate"].ToString());
+                            info.WindowsInstallDate = installDt;
+                            info.WindowsInstallDateSummary = installDt.ToString("dd/MM/yyyy");
+                        }
+                        catch { }
+                    }
+
                     if (os["LastBootUpTime"] != null)
                     {
                         var bootDate = ManagementDateTimeConverter.ToDateTime(os["LastBootUpTime"].ToString());
@@ -54,6 +65,28 @@ public static class SystemDiagnostics
                         info.RamUsedPercent = Math.Round((usedKb / totalKb) * 100, 1);
                         info.RamSummary = $"{usedGb:N1} GB / {totalGb:N1} GB ({info.RamUsedPercent}%)";
                     }
+                }
+
+                // [PT-BR] Fallback para data de instalacao via Registro caso WMI nao tenha retornado
+                // [EN]    Fallback for installation date via Windows Registry if WMI was empty
+                if (info.WindowsInstallDate == null)
+                {
+                    try
+                    {
+                        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+                        if (key != null)
+                        {
+                            var rawVal = key.GetValue("InstallDate");
+                            if (rawVal != null)
+                            {
+                                long secs = Convert.ToInt64(rawVal);
+                                var dt = DateTimeOffset.FromUnixTimeSeconds(secs).ToLocalTime().DateTime;
+                                info.WindowsInstallDate = dt;
+                                info.WindowsInstallDateSummary = dt.ToString("dd/MM/yyyy");
+                            }
+                        }
+                    }
+                    catch { }
                 }
 
                 // [PT-BR] 2. Consulta Fabricante, Modelo e o Usuario Real logado na sessao interativa
@@ -89,19 +122,42 @@ public static class SystemDiagnostics
                     break;
                 }
 
-                // [PT-BR] 5. Medicao do espaco em disco da unidade do sistema C:
-                // [EN]    5. Disk space measurement on C: system drive
-                var driveC = new DriveInfo("C");
-                if (driveC.IsReady)
+                // [PT-BR] 5. Medicao do espaco em disco de todas as unidades ativas no computador
+                // [EN]    5. Disk space measurement across all active storage drives on the workstation
+                var drives = DriveInfo.GetDrives();
+                foreach (var d in drives)
                 {
-                    double totalGb = driveC.TotalSize / (1024.0 * 1024 * 1024);
-                    double freeGb = driveC.AvailableFreeSpace / (1024.0 * 1024 * 1024);
-                    double usedGb = totalGb - freeGb;
-                    info.DiskCUsedPercent = Math.Round((usedGb / totalGb) * 100, 1);
+                    try
+                    {
+                        if (d.IsReady && d.DriveType == DriveType.Fixed)
+                        {
+                            double totalGb = d.TotalSize / (1024.0 * 1024 * 1024);
+                            double freeGb = d.AvailableFreeSpace / (1024.0 * 1024 * 1024);
+                            double usedGb = totalGb - freeGb;
+                            double usedPercent = Math.Round((usedGb / totalGb) * 100, 1);
 
-                    var freeText = LocalizationService.IsEnglish ? "free of" : "livres de";
-                    var usedText = LocalizationService.IsEnglish ? "used" : "usado";
-                    info.DiskCSummary = $"{freeGb:N1} GB {freeText} {totalGb:N1} GB ({info.DiskCUsedPercent}% {usedText})";
+                            var driveItem = new DriveMetricItem
+                            {
+                                Name = d.Name.TrimEnd('\\'),
+                                VolumeLabel = d.VolumeLabel,
+                                TotalGb = totalGb,
+                                FreeGb = freeGb,
+                                UsedGb = usedGb,
+                                UsedPercent = usedPercent
+                            };
+
+                            info.StorageDrives.Add(driveItem);
+
+                            if (d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase))
+                            {
+                                info.DiskCUsedPercent = usedPercent;
+                                var freeText = LocalizationService.IsEnglish ? "free of" : "livres de";
+                                var usedText = LocalizationService.IsEnglish ? "used" : "usado";
+                                info.DiskCSummary = $"{freeGb:N1} GB {freeText} {totalGb:N1} GB ({usedPercent}% {usedText})";
+                            }
+                        }
+                    }
+                    catch { }
                 }
             }
             catch (Exception ex)

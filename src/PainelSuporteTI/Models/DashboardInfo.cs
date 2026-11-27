@@ -37,6 +37,18 @@ public class DashboardInfo
     public string WindowsVersion { get; set; } = "-";
 
     /// <summary>
+    /// [PT-BR] Data e hora em que a instalacao atual do Windows foi concluida na maquina.
+    /// [EN]    Date and time when the current Windows installation was completed on the machine.
+    /// </summary>
+    public DateTime? WindowsInstallDate { get; set; }
+
+    /// <summary>
+    /// [PT-BR] Texto amigavel formatado da data de instalacao do Windows (ex.: 15/10/2023).
+    /// [EN]    User-friendly formatted string of the Windows installation date (e.g., 15/10/2023).
+    /// </summary>
+    public string WindowsInstallDateSummary { get; set; } = "-";
+
+    /// <summary>
     /// [PT-BR] Descricao do processador com quantidade de nucleos e threads.
     /// [EN]    Processor description including core count and logical threads.
     /// </summary>
@@ -65,6 +77,12 @@ public class DashboardInfo
     /// [EN]    Percentage of used disk space on drive C: (0 to 100).
     /// </summary>
     public double DiskCUsedPercent { get; set; }
+
+    /// <summary>
+    /// [PT-BR] Lista de todas as unidades de disco fixas ativas no computador (C:, D:, G:, etc.).
+    /// [EN]    List of all active fixed storage drives on the computer (C:, D:, G:, etc.).
+    /// </summary>
+    public System.Collections.Generic.List<DriveMetricItem> StorageDrives { get; set; } = new();
 
     /// <summary>
     /// [PT-BR] Tempo total desde a ultima inicializacao do Windows (Uptime).

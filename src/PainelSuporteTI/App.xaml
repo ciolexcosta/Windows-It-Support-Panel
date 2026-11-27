@@ -19,6 +19,7 @@
         <Color x:Key="ConsoleBgColor">#090D13</Color>
 
         <SolidColorBrush x:Key="BgDark" Color="{StaticResource BgDarkColor}" />
+        <SolidColorBrush x:Key="BgPrimary" Color="{StaticResource SurfaceColor}" />
         <SolidColorBrush x:Key="Surface" Color="{StaticResource SurfaceColor}" />
         <SolidColorBrush x:Key="CardBg" Color="{StaticResource CardBgColor}" />
         <SolidColorBrush x:Key="Border" Color="{StaticResource BorderColor}" />
@@ -188,6 +189,39 @@
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="16" />
             <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <!-- Estilo de Botão de Ação do Menu Lateral (ex: Sobre) -->
+        <Style x:Key="SidebarActionButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#8B949E" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1C2128" />
+                                <Setter Property="Foreground" Value="#F0F6FC" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1F2A3D" />
+                                <Setter Property="Foreground" Value="#58A6FF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
     </Application.Resources>

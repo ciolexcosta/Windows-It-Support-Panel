@@ -30,6 +30,7 @@ public static class LocalizationService
         ["UserLabel"] = "Usuário",
         ["PcLabel"] = "PC",
         ["UptimePrefix"] = "Ligado",
+        ["InstalledPrefix"] = "Instalação",
 
         // Menu Lateral
         ["NavDashboard"] = "Visão Geral / Dashboard",
@@ -42,6 +43,15 @@ public static class LocalizationService
         ["NavStartup"] = "Inicialização / Startup",
         ["NavServicos"] = "Serviços do Sistema",
         ["NavLogs"] = "Registros de Log",
+        ["NavSobre"] = "Sobre",
+        ["SecInfo"] = "INFORMAÇÕES",
+        ["AboutTitle"] = "Sobre o Aplicativo",
+        ["AboutAppName"] = "Painel de Suporte TI",
+        ["AboutVersion"] = "Versão 2.0",
+        ["AboutAuthor"] = "Autor",
+        ["AboutLicense"] = "Licença",
+        ["AboutLinks"] = "Links Úteis",
+        ["AboutClose"] = "Fechar",
 
         // Títulos e Subtítulos de Telas
         ["TitleDashboard"] = "Visão Geral do Sistema",
@@ -78,7 +88,7 @@ public static class LocalizationService
         ["CardDevice"] = "💻 DISPOSITIVO",
         ["CardCpu"] = "⚡ PROCESSADOR",
         ["CardRam"] = "🧠 MEMÓRIA RAM",
-        ["CardDiskC"] = "💾 DISCO C:",
+        ["CardDiskC"] = "💾 ARMAZENAMENTO",
         ["StatusActive"] = "Status: Ativo",
         ["QuickActionsTitle"] = "⚡ AÇÕES RÁPIDAS MAIS FREQUENTES",
 
@@ -169,6 +179,8 @@ public static class LocalizationService
         ["DiagFichaTitle"] = "Gerar Ficha Técnica Completa do Computador",
         ["DiagFichaDesc"] = "Levanta placa-mãe, pentes de memória (capacidade/clock/slots), vídeo, monitores WMI e bateria. Salva em .txt.",
         ["DiagFichaBtn"] = "Gerar Relatório",
+        ["SaveDialogTitleFicha"] = "Salvar Ficha Técnica do Computador",
+        ["SaveDialogFilterTxt"] = "Arquivo de Texto (*.txt)|*.txt|Todos os Arquivos (*.*)|*.*",
 
         ["DiagTopRamTitle"] = "Top 10 Processos por Uso de Memória",
         ["DiagTopRamDesc"] = "Descobre quais aplicativos estão consumindo mais RAM neste momento.",
@@ -177,6 +189,10 @@ public static class LocalizationService
         ["DiagResmonTitle"] = "Abrir Monitor de Recursos (resmon)",
         ["DiagResmonDesc"] = "Abre a ferramenta gráfica detalhada de CPU, Disco, Rede e Memória do Windows.",
         ["DiagResmonBtn"] = "Abrir Resmon",
+
+        ["DiagDisksTitle"] = "Diagnóstico de Discos Físicos (NVMe M.2, SSD & HDD)",
+        ["DiagDisksDesc"] = "Lista todos os discos físicos, barramento (NVMe/SATA/USB), tipo de mídia, saúde e partições vinculadas.",
+        ["DiagDisksBtn"] = "Verificar Discos",
 
         // Drivers
         ["DrvErrorsTitle"] = "Dispositivos com Erro (Gerenciador de Dispositivos)",
@@ -249,6 +265,9 @@ public static class LocalizationService
         ["ServicosBadgeStopped"] = "○ Parado",
         ["ServicosBadgeThirdParty"] = "Terceiros / Não-Windows",
         ["ServicosBadgeMicrosoft"] = "Windows / Microsoft",
+        ["ServicosModeAuto"] = "Automático (Com o SO)",
+        ["ServicosModeManual"] = "Manual",
+        ["ServicosModeDisabled"] = "Desativado",
         ["ServicosCountFormat"] = "Exibindo {0} de {1} serviços",
 
         // Terminal
@@ -258,7 +277,17 @@ public static class LocalizationService
         ["TerminalBtnCopy"] = "📋 Copiar",
         ["TerminalBtnClear"] = "🗑️ Limpar",
         ["TerminalBtnCancel"] = "⏹️ Interromper",
-        ["TerminalAutoScroll"] = "Auto-scroll"
+        ["TerminalAutoScroll"] = "Auto-scroll",
+
+        // Sobre / About
+        ["SecInfo"] = "INFORMAÇÕES",
+        ["NavSobre"] = "Sobre",
+        ["AboutTitle"] = "ℹ️ Sobre o Aplicativo",
+        ["AboutAppName"] = "Painel de Suporte TI",
+        ["AboutSubtitle"] = "Windows IT Support Panel & Diagnostics",
+        ["AboutAuthor"] = "Autor",
+        ["AboutLicense"] = "Licença",
+        ["AboutClose"] = "Fechar"
     };
 
     private static readonly Dictionary<string, string> StringsEN = new()
@@ -277,9 +306,10 @@ public static class LocalizationService
         ["UserLabel"] = "User",
         ["PcLabel"] = "PC",
         ["UptimePrefix"] = "Uptime",
+        ["InstalledPrefix"] = "Installed",
 
         // Sidebar Navigation
-        ["NavDashboard"] = "System Overview / Dashboard",
+        ["NavDashboard"] = "Overview / Dashboard",
         ["NavManutencao"] = "Maintenance & Disk",
         ["NavRede"] = "Network & Internet",
         ["NavImpressao"] = "Printing / Spooler",
@@ -289,6 +319,15 @@ public static class LocalizationService
         ["NavStartup"] = "Startup Apps",
         ["NavServicos"] = "System Services",
         ["NavLogs"] = "Audit Logs",
+        ["NavSobre"] = "About",
+        ["SecInfo"] = "INFORMATION",
+        ["AboutTitle"] = "About Application",
+        ["AboutAppName"] = "IT Support Panel",
+        ["AboutVersion"] = "Version 2.0",
+        ["AboutAuthor"] = "Author",
+        ["AboutLicense"] = "License",
+        ["AboutLinks"] = "Useful Links",
+        ["AboutClose"] = "Close",
 
         // Screen Titles and Subtitles
         ["TitleDashboard"] = "System Overview",
@@ -325,7 +364,7 @@ public static class LocalizationService
         ["CardDevice"] = "💻 DEVICE",
         ["CardCpu"] = "⚡ PROCESSOR",
         ["CardRam"] = "🧠 RAM MEMORY",
-        ["CardDiskC"] = "💾 DISK C:",
+        ["CardDiskC"] = "💾 STORAGE",
         ["StatusActive"] = "Status: Active",
         ["QuickActionsTitle"] = "⚡ FREQUENT QUICK ACTIONS",
 
@@ -416,6 +455,8 @@ public static class LocalizationService
         ["DiagFichaTitle"] = "Generate Complete Computer Spec Sheet",
         ["DiagFichaDesc"] = "Retrieves motherboard, memory sticks (clock/slots), GPU, WMI monitors and battery. Saves to .txt.",
         ["DiagFichaBtn"] = "Generate Report",
+        ["SaveDialogTitleFicha"] = "Save Computer Specs Sheet",
+        ["SaveDialogFilterTxt"] = "Text File (*.txt)|*.txt|All Files (*.*)|*.*",
 
         ["DiagTopRamTitle"] = "Top 10 Processes by Memory Usage",
         ["DiagTopRamDesc"] = "Identifies which software applications are consuming the most RAM right now.",
@@ -424,6 +465,10 @@ public static class LocalizationService
         ["DiagResmonTitle"] = "Open Resource Monitor (resmon)",
         ["DiagResmonDesc"] = "Opens detailed Windows tool for real-time CPU, Disk, Network and Memory metrics.",
         ["DiagResmonBtn"] = "Open Resmon",
+
+        ["DiagDisksTitle"] = "Physical Disks Diagnostics (NVMe M.2, SSD & HDD)",
+        ["DiagDisksDesc"] = "Lists all physical drives, bus interface (NVMe/SATA/USB), media type, health status and mounted partitions.",
+        ["DiagDisksBtn"] = "Check Disks",
 
         // Drivers
         ["DrvErrorsTitle"] = "Devices with Error / Missing Drivers",
@@ -496,6 +541,9 @@ public static class LocalizationService
         ["ServicosBadgeStopped"] = "○ Stopped",
         ["ServicosBadgeThirdParty"] = "Third-Party / Non-Windows",
         ["ServicosBadgeMicrosoft"] = "Windows / Microsoft",
+        ["ServicosModeAuto"] = "Automatic (With OS)",
+        ["ServicosModeManual"] = "Manual",
+        ["ServicosModeDisabled"] = "Disabled",
         ["ServicosCountFormat"] = "Showing {0} of {1} services",
 
         // Terminal
@@ -505,7 +553,17 @@ public static class LocalizationService
         ["TerminalBtnCopy"] = "📋 Copy",
         ["TerminalBtnClear"] = "🗑️ Clear",
         ["TerminalBtnCancel"] = "⏹️ Cancel",
-        ["TerminalAutoScroll"] = "Auto-scroll"
+        ["TerminalAutoScroll"] = "Auto-scroll",
+
+        // About
+        ["SecInfo"] = "INFORMATION",
+        ["NavSobre"] = "About",
+        ["AboutTitle"] = "ℹ️ About Application",
+        ["AboutAppName"] = "IT Support Panel",
+        ["AboutSubtitle"] = "Windows IT Support Panel & Diagnostics",
+        ["AboutAuthor"] = "Author",
+        ["AboutLicense"] = "License",
+        ["AboutClose"] = "Close"
     };
 
     public static string Get(string key)
