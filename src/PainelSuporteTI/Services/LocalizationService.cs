@@ -204,8 +204,9 @@ public static class LocalizationService
         ["DrvUpdateBtn"] = "Atualizar Drivers",
 
         ["DrvBackupTitle"] = "Exportar Backup dos Drivers de Terceiros",
-        ["DrvBackupDesc"] = "Exporta todos os drivers instalados nesta máquina para C:\\ProgramData\\PainelTI\\Drivers_...",
+        ["DrvBackupDesc"] = "Exporta todos os drivers instalados nesta máquina para uma pasta à sua escolha (Desktop, Pendrive ou disco local).",
         ["DrvBackupBtn"] = "Fazer Backup",
+        ["FolderDialogTitleDrivers"] = "Selecionar Pasta para Salvar o Backup dos Drivers",
 
         ["DrvWinUpdateTitle"] = "Abrir Windows Update & Iniciar Verificação",
         ["DrvWinUpdateDesc"] = "Abre a tela nativa de configurações e aciona o UsoClient para buscar atualizações.",
@@ -480,8 +481,9 @@ public static class LocalizationService
         ["DrvUpdateBtn"] = "Update Drivers",
 
         ["DrvBackupTitle"] = "Export Third-Party Driver Backup",
-        ["DrvBackupDesc"] = "Exports all installed third-party drivers to C:\\ProgramData\\PainelTI\\Drivers_...",
+        ["DrvBackupDesc"] = "Exports all installed third-party drivers to a folder of your choice (Desktop, USB drive, or local disk).",
         ["DrvBackupBtn"] = "Backup Drivers",
+        ["FolderDialogTitleDrivers"] = "Select Folder to Save Driver Backup",
 
         ["DrvWinUpdateTitle"] = "Open Windows Update & Trigger Scan",
         ["DrvWinUpdateDesc"] = "Opens native update settings and signals UsoClient to check for updates.",

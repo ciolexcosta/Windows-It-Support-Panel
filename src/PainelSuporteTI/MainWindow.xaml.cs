@@ -870,10 +870,41 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// [PT-BR] Abre o dialogo de selecao de pasta e executa a exportacao e backup dos drivers de terceiros.
+    /// [EN]    Opens folder selection dialog and executes export and backup of third-party drivers.
+    /// </summary>
     private async void BtnBackupDrivers_Click(object sender, RoutedEventArgs e)
     {
-        var nomeAcao = LocalizationService.IsEnglish ? "Backup Third-Party Drivers" : "Backup de Drivers";
-        await ExecutarScriptAsync(nomeAcao, SupportActions.ScriptBackupDrivers);
+        var isEn = LocalizationService.IsEnglish;
+        var nomeAcao = isEn ? "Backup Third-Party Drivers" : "Backup de Drivers de Terceiros";
+        var subpastaPadrao = $"Drivers_{Environment.MachineName}_{DateTime.Now:yyyy-MM-dd}";
+
+        var ofd = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = LocalizationService.Get("FolderDialogTitleDrivers"),
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+            Multiselect = false
+        };
+
+        if (ofd.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var pastaBase = ofd.FolderName;
+        if (string.IsNullOrWhiteSpace(pastaBase))
+        {
+            return;
+        }
+
+        // [PT-BR] Cria uma subpasta nomeada para organizar os arquivos de drivers (.inf, .sys, etc.)
+        // [EN]    Creates an organized subfolder for the driver files (.inf, .sys, etc.)
+        var caminhoFinal = pastaBase.EndsWith(subpastaPadrao, StringComparison.OrdinalIgnoreCase)
+            ? pastaBase
+            : System.IO.Path.Combine(pastaBase, subpastaPadrao);
+
+        await ExecutarScriptAsync(nomeAcao, SupportActions.ObterScriptBackupDrivers(caminhoFinal, isEn));
     }
 
     private void BtnWindowsUpdate_Click(object sender, RoutedEventArgs e)

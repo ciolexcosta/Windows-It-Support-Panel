@@ -647,13 +647,43 @@ if ($fim.RebootRequired) {
     /// [PT-BR] Exportacao e backup de todos os drivers de terceiros instalados na maquina.
     /// [EN]    Export and backup of all installed third-party drivers.
     /// </summary>
-    public static string ScriptBackupDrivers => @"
-$destino = Join-Path (Join-Path $env:ProgramData 'PainelTI') (""Drivers_{0}_{1:yyyy-MM-dd}"" -f $env:COMPUTERNAME, (Get-Date))
-New-Item -ItemType Directory -Path $destino -Force | Out-Null
-Write-Host ""Exportando drivers instalados para: $destino ...""
+    public static string ScriptBackupDrivers => ObterScriptBackupDrivers();
+
+    /// <summary>
+    /// [PT-BR] Retorna o script de backup de drivers com pasta de destino customizada e suporte a idioma (PT/EN).
+    /// [EN]    Returns driver backup script with custom destination directory and language localization (PT/EN).
+    /// </summary>
+    public static string ObterScriptBackupDrivers(string? pastaDestino = null, bool isEnglish = false)
+    {
+        string linhaDestino;
+        if (!string.IsNullOrWhiteSpace(pastaDestino))
+        {
+            var escaped = pastaDestino.Replace("'", "''");
+            linhaDestino = $"$destino = '{escaped}'";
+        }
+        else
+        {
+            linhaDestino = @"$destino = Join-Path (Join-Path $env:ProgramData 'PainelTI') (""Drivers_{0}_{1:yyyy-MM-dd}"" -f $env:COMPUTERNAME, (Get-Date))";
+        }
+
+        var msgExportando = isEnglish
+            ? @"Write-Host ""Exporting third-party drivers to: $destino ..."""
+            : @"Write-Host ""Exportando drivers instalados para: $destino ...""";
+
+        var msgSucesso = isEnglish
+            ? @"Write-Host ""[OK] Driver backup completed successfully at: $destino"""
+            : @"Write-Host ""[OK] Backup concluído com sucesso em: $destino""";
+
+        return $@"
+{linhaDestino}
+if (-not (Test-Path $destino)) {{
+    New-Item -ItemType Directory -Path $destino -Force | Out-Null
+}}
+{msgExportando}
 Export-WindowsDriver -Online -Destination $destino | Out-Null
-Write-Host ""[OK] Backup concluido com sucesso em / Backup completed: $destino""
+{msgSucesso}
 ";
+    }
 
     /// <summary>
     /// [PT-BR] Verificacao de vinculo da maquina com Microsoft Entra ID / Azure AD e Intune.

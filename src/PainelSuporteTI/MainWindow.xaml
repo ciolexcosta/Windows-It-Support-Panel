@@ -618,7 +618,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock x:Name="TxtDrvBackupTitle" Text="Exportar Backup dos Drivers de Terceiros" FontSize="14" FontWeight="Bold" />
-                                    <TextBlock x:Name="TxtDrvBackupDesc" Text="Exporta todos os drivers instalados nesta máquina para C:\ProgramData\PainelTI\Drivers_..." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                                    <TextBlock x:Name="TxtDrvBackupDesc" Text="Exporta todos os drivers instalados nesta máquina para uma pasta à sua escolha (Desktop, Pendrive ou disco local)." FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" />
                                 </StackPanel>
                                 <Button x:Name="BtnDrvBackup" Grid.Column="1" Content="Fazer Backup" Style="{StaticResource SecondaryButton}" Click="BtnBackupDrivers_Click" />
                             </Grid>
